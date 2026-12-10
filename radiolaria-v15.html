@@ -1,0 +1,1777 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sporatic Geometries — Radiolaria generator, study 112 — clean + debug pass, true fog, 1080p/60fps (audition)</title>
+<style>
+  html,body{margin:0;padding:0;background:#0d0708}
+  canvas{display:block;width:100vw;height:100vw;max-width:720px;max-height:720px}
+</style>
+</head>
+<body>
+<canvas id="c" width="1080" height="1080"></canvas>
+<script>
+/* SPORATIC GEOMETRIES — RESTART, ONE LAYER (Calvin, 2026-11-18):
+   "Lets start again with just one layer, the radiolaria generator."
+   Only the Radiolaria generator, alone on the dark field, centred.
+   Each 24s pass deals a new radiolaria from its own continuing stream
+   (layer:radiolaria — never reseeded). Colour: its band of the spectrum
+   (offset 0.38), sliding slowly, jumping at each retrigger.
+   Calvin delta on 001: CONNECT ALL POINTS with added line work — every
+   spoke tip is now joined to its neighbours, closing an irregular
+   polygon web around the skeleton.
+   Calvin delta on 002: CROSS-CHORDS TOO — every tip connected to every
+   other tip (complete graph), drawn faint and thin behind the skeleton
+   so the web reads as a woven field. Open with #grid for a 2x2 sheet.
+   Calvin delta on 003: bring the chords UP, tiered by length within each
+   deal — shortest third at FULL opacity, mid third at 2/3, longest third
+   at 1/3. Same stream seed as 003, so the deals match for comparison.
+   Calvin delta on 004: confirmed the loop trigger was 7 seconds and
+   moved it to 12 SECONDS — the retrigger (and the hue jump) now lands
+   every 12s. Nothing else changed.
+   Calvin delta on 005: the radiolaria no longer pops in static — it
+   GROWS out from the centre for the first 6 seconds of the pass, peaks
+   at full size at the midpoint, then SHRINKS back to nothing over the
+   second 6 seconds, vanishing exactly at the retrigger.
+   Calvin delta on 006: the frame looked too small on his phone. The
+   canvas was already 720x720 — the phone was shrinking it (no viewport
+   tag, so the browser laid the page out ~980px wide and zoomed out).
+   Now: viewport tag + the canvas fills the phone's full width, still
+   720-native, capped at 720px on larger screens.
+   Calvin delta on 008: WITHOUT THE SPOKES AND CIRCLES — the radiating
+   spokes, the concentric rings and the centre hub are not drawn; only
+   the points and their line work remain (neighbour web + tiered
+   cross-chords + tip dots). Same deals, same 19s grow/rest/shrink.
+   Calvin delta on 009: full length extended to 24 SECONDS — grow-up
+   3.5s, hold 17s, shrink back 3.5s.
+   Calvin delta on 010: the linework and dots as BRIGHT as possible
+   while keeping the opacity levels — ink lightness 64% -> 80%, the
+   brightest the hue holds before it washes toward white. Every alpha
+   untouched: chords full / 2/3 / 1/3 by length, neighbour web 0.55,
+   dots 0.95.
+   Calvin delta on 011: the dot points WOBBLE/SWAY independently, as on
+   the Hash-Seed Harmonic Synthesizer — each point is dealt its own sway
+   (amplitude 2.5–6.5px, own rate 0.5–1.2 rad/s, own phase) and rides a
+   small circle around its dealt position; the web and chords follow
+   the points, so the whole net breathes during the hold.
+   Calvin delta on 012: make the wandering MORE DRAMATIC and THROUGHOUT
+   THE FULL LENGTH — each point now also rides a broad dealt ellipse
+   (12-26px by 8-20px) that completes exactly one circuit across the
+   whole 24s pass, layered over a faster, larger wobble (4-8px). The
+   wandering never stops: grow, hold and shrink alike.
+   Calvin delta on 013: ALL DOTS CONNECT WITH LINEWORK — the dot-to-dot
+   chain that strings every point in order and closes is brought to
+   full strength (opacity 1.0, 1.6px), so every dot visibly sits on one
+   continuous line, on top of the tiered all-to-all chords beneath it.
+   Calvin delta on 014: lines POP in and out as the dots wander — the
+   chord tiers were being re-ranked from the LIVE lengths every frame,
+   so a line crossing a third-boundary jumped tier mid-pass. Fix: each
+   line's tier is ranked ONCE from the dealt home positions and kept
+   for the whole pass; the endpoints wander, the opacities never move.
+   POST-v1 STUDY (the locked v1 snapshot is untouched): Calvin brings
+   back the PARTICLE SWARM, kept OUTSIDE the linework — a dealt halo of
+   dust in the annulus beyond the web's furthest point, on its own
+   stream (layer:particleswarm) and its own spectrum band (0.08). The
+   swarm rides the same envelope as the web: grows out over 3.5s, holds
+   (swarming in place) for 17s, shrinks back to nothing over 3.5s.
+   Calvin delta on 016: bring back the LENIA FIELD, confined WITHIN
+   the linework — its growth mask is the dealt polygon and the drawing
+   is clipped to the live wandering polygon, so the flesh lives inside
+   the web and nowhere else. Own stream (layer:lenia), own band (0.72,
+   violet). Seeded fresh each pass (heart + scattered blobs), it rides
+   the same envelope as everything else.
+   Calvin delta on 017: the flesh still reads PIXELATED, and he asked
+   what levers Lenia has. This study pulls the finish levers: grid
+   110 -> 160 (finer cells), kernel 10 -> 15 (same physical form
+   size), seed blobs scaled to match, and a 2px softening pass on the
+   flesh draw so the cell edges melt. Appetite, speed, band untouched.
+   Calvin delta on 018 — he set the Lenia levers himself: presence
+   GHOST (alpha ceiling 0.59 -> 0.30), speed INCREASED (2 steps per
+   frame, dt 0.12), seeding INCREASED (heart + 26 blobs, wider claim),
+   pickiness NARROWER (sigma 0.058 -> 0.040), appetite HIGHER
+   (mu 0.28 -> 0.32), kernels SMALL (radius 15 -> 9 cells).
+   Calvin delta on 019: bring back the SMOOTHLIFE wash — a soft
+   shimmering stratum UNDER the Lenia, confined within the linework
+   the same way (polygon growth mask + live clip), on its own stream
+   (layer:smoothlife) and band (0.84, rose), with the slow brightness
+   pulse from the organism samples. Seeded fresh each pass.
+   Calvin delta on 020: bring back THE SHIMMER — in 020 the wash
+   returned too dim for its pulse to read. Restored to its Sample 006
+   character: full-strength stratum (alpha ceiling ~0.73), a wide slow
+   pulse (0.70 +/- 0.30, ~3s period), stepped every frame so its
+   surface crawls while it breathes.
+   QA catch before delivery: the wash's first rule (additive update,
+   disc seeding) starved to zero within ~140 steps — the shimmer
+   would have died seconds into every pass, and the grid sheets were
+   silently identical because of it. Fixed and verified headless:
+   blend update (each cell moves 35% toward its target per step) +
+   patchy noise seeding; the field sustains indefinitely (600-step
+   test: stable, thousands of active cells).
+   Calvin delta on 021: the SmoothLife shimmer should LOCK TO THE
+   SAME COLOUR as the Lenia and share its GHOSTLY PRESENCE — wash hue
+   offset +0.46 (band 0.84, rose) -> +0.34 (band 0.72, the flesh's own
+   violet), and its alpha ceiling 185 -> 77 (0.30, the flesh's ghost
+   ceiling); the pulse now breathes UNDER that ceiling, peaking
+   exactly at the flesh's strength and never past it.
+   Calvin delta on 022: TAKE IT VOLUMETRIC. The organism leaves the
+   disc: points are dealt onto a spherical shell (same deals, plus a
+   dealt polar angle), the linework is tiered by dealt 3D distance
+   (ranked once, as in 2D), the flesh becomes a volumetric sprite
+   cloud sampled from the living fields and extruded through the
+   ball, and the swarm moves out onto a shell in space. The whole
+   volume turns half a revolution per pass (as the synth's sphere),
+   tilted, with depth cueing throughout. First step toward SPINAL.
+   Calvin delta on 023: ENLARGE THE SPRITE CLOUD so it SPANS THE FULL
+   FRAME at the rest point (the peak hold). The cloud is no longer
+   sized to the web ball: the fields' footprint is normalised to the
+   dealt rim and remapped onto a frame-filling radius (0.98 x the
+   half-frame), so at full size the cloud touches the frame edges
+   whatever the deal, and the net sits inside it.
+   Calvin delta on 024: THE SHIMMER TAKES A FEW ROUNDS TO START
+   WORKING. Measured: a fresh wash starts as scattered noise at ~53%
+   of its working mass and needs ~100 steps to coalesce into the
+   broad shimmer (coverage at strength 30% -> 52% by step 100, then
+   a stable plateau). Fix: the wash is PRE-ROLLED 120 steps inside
+   seedSmooth, so every pass — the first one included — starts with
+   the shimmer already working.
+   Calvin delta on 025: BRING ALL OF THE LINEWORK UP TO FULL OPACITY.
+   The length tiers (shortest 1.0 / mid 2/3 / longest 1/3, his Study
+   004 system) are superseded: every cross-chord now draws at 1.0,
+   and the depth-cue dimming no longer applies to lines — chords and
+   chain alike are at full opacity everywhere. Dots keep their depth
+   cue; widths unchanged.
+   Calvin delta on 026: HAVE THE RADIOLARIA GROW TO A BIT LARGER
+   SIZE, KEEPING IT IN FRAME. The dealt 3D base positions scale up
+   x1.22 at deal time, clamped so the web's radius never exceeds a
+   frame-safe cap (335 live / 171 per grid cell — silhouette ~345 /
+   ~176 against half-frames of 360 / 180). Deals keep their size
+   variety below the cap; the swarm shell and depth cue follow the
+   enlarged radius automatically.
+   Calvin delta on 027: COLOUR GRADIENT SHIFTS THROUGHOUT THE SPRITE
+   CLOUD. The cloud is no longer one flat hue: each sprite's hue is
+   dealt from its place in the volume — the gradient runs through
+   the ball's depth (+/-0.18 of the spectrum, front to back) with a
+   further +0.08 toward the rim, centred on the flesh band (the 022
+   lock holds at the gradient's middle). The gradient is a property
+   of the volume — it turns with the ball — and the whole sweep
+   keeps sliding with the hue phase, as the palette always has.
+   Calvin delta on 028: SOME LINES SEEM MORE BOLD THAN OTHERS — BRING
+   THEM ALL UP TO MATCH. The difference was width, not opacity: the
+   dot-to-dot chain draws at 1.6px while the cross-chords drew at
+   0.7px. The chords now draw at 1.6px too — every line in the web
+   is the same weight at the same full opacity.
+   Calvin delta on 029: TRANSPARENT COLOURED FACES ON THE SHAPE SIDES.
+   Yes — the dealt points' convex hull is computed at deal time
+   (brute force over triples, <=21 points): its triangles are the
+   shape's sides. Each face fills at low alpha in the web's hue,
+   shifted by the face's own depth in the ball (the cloud gradient's
+   language), dimmed a touch at the back by the depth cue, drawn
+   far-to-near over the cloud and under the lines — front and back
+   faces both show, so the volume reads as stained glass.
+   Calvin delta on 030: PANES A LITTLE STRONGER AND GLASSY IF
+   POSSIBLE, COLOUR COMPLEMENTARY TO THE LINES. Face hue is now the
+   complement of the line hue (+0.5 of the wheel, the depth shift
+   kept). Glass: each pane's view-space normal is measured per
+   frame — panes facing the viewer catch the light (stronger,
+   lighter, less saturated: the sheen), edge-on panes go faint.
+   Base alpha 0.15 -> 0.26 before the facing/depth shaping.
+   Calvin delta on 031: TRAP THE SPRITE CLOUD INSIDE THE LINES AND
+   PANES. The hull's outward face planes are stored at deal time;
+   every sprite is tested against all of them in object space and
+   only drawn if it lies inside every plane — the cloud now fills
+   the crystal and takes its faceted shape, nothing spilling past
+   the panes. (The swarm stays outside, as dealt.)
+   Calvin delta on 032: MAKE THE SPRITE CLOUD MORE OPALESCENT. The
+   cloud's body goes milky and pearly (saturation down to 74%,
+   lightness up to the high 80s/90s at its hot core), and thin-film
+   colour bands run through its depth: they crawl as the hue phase
+   slides and ripple as the volume turns — opal's play-of-colour —
+   over a fine per-cell patchwork jitter, the harlequin flash. The
+   material gradient stays underneath it all.
+   Calvin delta on 033: LIMIT THE NUMBER OF POINTS — SOME SHAPES ARE
+   TOO COMPLEX FOR THE LOOK. The deal was 9-21 points (up to 210
+   cross-chords and a thicket of panes); the count now deals 9-14
+   (at most 91 chords). The cap is the single number in rr(9, 15) —
+   one word retunes it.
+   Calvin delta on 034: THE SPRITE CLOUD FINDS ITS WAY OUT OF THE
+   SHAPE ON THE EDGES FROM TIME TO TIME. Found it: the trap tested
+   sprites against the DEALT hull, but the panes are drawn through
+   the WANDERING points — whenever a vertex wandered inward, its
+   pane cut inside the tested hull and the cloud leaked past the
+   visible edge. Fix: the cage is rebuilt every frame from the live
+   wandering points (same face topology), so the trap and the panes
+   are the same surface at every moment.
+   RADIOLARIA v2 LOCKED from study 035 (see sporatic-radiolaria-
+   V2-LOCK.md). Everything below is post-v2.
+   Calvin deltas on v2: PANES A LITTLE MORE CLEAR (base alpha
+   0.26 -> 0.17); DEEPEN THE COLOUR OF THE LINEWORK; APPLY THE
+   COLOUR PALETTE FROM THE HASH-SEED HARMONIC SYNTHESIZER AND VARY
+   THE COLOURS OF THE DOTS; HAVE THE LINEWORK SHIFT COLOURS
+   DYNAMICALLY BETWEEN POINTS. The palette is Tidal's six neon dot
+   colours, exactly as the synth carries them: #b6ff00, #00ff66,
+   #00f0ff, #2e6bff, #8b2bff, #ff2bd6. Each point is dealt one, then
+   slowly cycles through the palette (crossfading, desynchronised
+   per point); dots draw in their point's current colour, and every
+   line is a gradient between its two points' colours — so the
+   linework shifts colour between points and over time. The
+   palette's native grade (~50% lightness against the old ink's
+   80%) is the deepening.
+   Calvin delta on 036: THE SPARKLE IS CAUSING A FLICKERING — FIX IT
+   TO BE SLOWER AND SMOOTHER. Four temporal fixes, no look changes:
+   (1) each sprite's drawn intensity now eases toward the fields'
+   value (a per-cell smoother, ~8-frame memory) instead of snapping
+   to it every step, so cells fade in and out rather than popping;
+   (2) the shimmer pulse slows from a ~3s breath to ~7s and softens
+   (0.78 +- 0.22); (3) the dust swarm's orbital jitter slows from
+   0.8-2.0 to 0.25-0.6 rad/s — a drift, not a sparkle; (4) the opal
+   film bands crawl at half speed. The fields themselves run at
+   their set pace underneath; only what is drawn is smoothed.
+   Calvin delta on 037: CLOUD STILL HAS A FLICKER WHEN THE SPARKLE
+   HITS. Three deepenings of the same fix: (1) the intensity memory
+   lengthens (0.12 -> 0.055 per frame, ~18 frames) so brightness
+   rides over the fields' fastest churn; (2) the opal film bands —
+   the sparkle itself — broaden and gentler (amplitude 0.22 -> 0.15,
+   spatial frequency 2.6 -> 1.8), so a band's arrival is a slow wash
+   across the cloud, not a flicker front; (3) sprites now dissolve
+   at the panes (alpha fades over their last 12px inside the cage)
+   instead of popping out of existence when the wandering cage
+   passes them.
+   Calvin delta on 038: THE DOT COLOURS SHOULD SHIFT AROUND
+   THROUGHOUT THE HOLD PHASE AND FADE IN THROUGH EACH COLOUR. The
+   palette cycling is now driven by a colour clock that runs ONLY
+   during the hold (frozen through grow and shrink, reset each
+   deal), at 0.35 palette steps a second — so across the 17s hold
+   each point fades through the whole six-colour wheel, each from
+   its own dealt starting colour, desynchronised. The lines follow
+   the dots, being gradients of their colours.
+   Calvin delta on 039: SEE IT WITH THE SHIMMER REMOVED FROM THE
+   SPRITE CLOUD — he can't tell if the flicker is the shimmer or
+   the growth itself. Diagnostic audition: the SmoothLife term is
+   cut from the sprites' intensity, so the cloud is the Lenia
+   growth alone (its weight lifted 0.85 -> 1.0 to hold the cloud's
+   body). Everything else — smoothing, colour travel, cage — is
+   exactly 039, so the comparison isolates the one ingredient.
+   Calvin verdict on 040: STILL FLICKERS, PARTICULARLY WHEN DENSE —
+   so the shimmer is exonerated; the growth itself is the source.
+   Study 041 (built on 040, shimmer still out) attacks the growth
+   side two ways: (1) the Lenia is stepped every other frame — half
+   the churn that was aliasing into flicker where the cloud is
+   dense; (2) the opal film bands are anchored to the volume's own
+   depth instead of the view depth, so turning no longer churns
+   every sprite's hue — the bands still crawl with the hue phase.
+   ALSO, Calvin's ask in the same breath: THE PARTICLE SWARM BITS
+   NOW TWINKLE — each particle dealt its own slow fade (6-14s,
+   smoothstepped sine, full fade out and in), desynchronised, so
+   the dust winks randomly.
+   Calvin on 041: MUCH BETTER, BUT ONE FLICKER REMAINS. Measured
+   suspect: the Lenia seed itself. The heart + blobs seed writes
+   roughly twice the life the growth rule can sustain — field sum
+   ~2,500-2,700 with ~5,100-6,300 active cells — and it crashes by
+   half within the first 10 steps (the single biggest change of
+   the field's whole life, once per pass), before settling into
+   its living range (~2,000-2,500 sum) around step 80-120. One
+   violent event per pass, at its start. Fix, same as the
+   shimmer's in 025: PRE-ROLL — seedLenia now runs 60 steps before
+   the pass is ever drawn, so the crash and the first
+   reorganisation happen offstage and the flesh opens already
+   living.
+   Calvin on 042: (A) THE GROW PHASE IS MISSING ITS FIRST BIT — THE
+   SHAPE POPS ONTO SCREEN FROM ABOUT HALF SIZE. Found it, and it is
+   the pre-rolls' cost: the pass clock was stamped BEFORE the heavy
+   seeding (60 Lenia + 120 SmoothLife steps plus the hull), so the
+   first second-plus of every grow was spent computing and the
+   shape arrived at whatever size the clock had reached. The clock
+   is now stamped AFTER the seeding work — the grow runs its full
+   3.5s from zero. (B) STILL A FLICKER, ~9 LOOPS IN, MID-PASS. The
+   two remaining mechanisms that can pop mid-pass are removed:
+   sprite brightness is now RATE-LIMITED (it can never change
+   faster than 0.015 a frame, whatever the field does — a pattern
+   collapse becomes a slow fade), and the panes and lines draw in
+   a fixed order instead of being re-sorted by depth every frame
+   (each re-sort swap was a small pop at an overlap).
+   Calvin delta on 043: DROP THE GROW UP / SHRINK DOWN — JUST HAVE
+   THE DOTS SHIFT INTO NEW POSITION AT EACH TRIGGER. Study 044
+   rebuilds the pass around that: the shape never scales. At each
+   trigger the points glide from the old deal's positions to the
+   new one's over 3.5s (smoothstep), the web re-knitting as they
+   travel; points the new deal adds are born at its centre and
+   travel out, points it drops glide into the centre and fade.
+   Colours crossfade across the shift; the cloud's brightness
+   memory is kept across deals so the glow crossfades too, and the
+   hull, panes and cage are rebuilt from the live points every
+   frame, so the whole volume morphs as one body.
+   Calvin on 053: I THINK I SAW A REMNANT OF THE PARTICLE SWARM.
+   He was right about the file: the study-050 removal cut the old
+   dealSwarm but left drawSwarm's body standing in the file,
+   orphaned with its inkS helper and the particleswarm stream —
+   dead code with no call sites (it could not draw), but a
+   remnant all the same. Swept properly here: drawSwarm, inkS,
+   and the swarm stream are gone; the only swarm mentions left
+   are in this header's history.
+   Calvin delta on 054: DROPPED POINTS SIMPLY FADE WHERE THEY
+   STAND. The ghosts no longer glide to the centre — each stays
+   at its own place in the formation, wandering as it always did,
+   and fades out across the shift.
+   Post-v3 study 056. Calvin: MAKE THE RADIOLARIA DOTS LARGER AND
+   ADD AN INK COLOURED DOT TO THE CENTRES. Dot radius factor
+   0.8 -> 1.3 (about 1.6x), and each dot now carries a core at
+   42% of its radius in the engine's Ink (the spectrum ink at 80%
+   lightness). Ghosts get the same treatment as they fade.
+   Post-v3 study 057. Calvin: DOUBLE THE LIVING CLOUD DENSITY
+   AGAIN. Each living cell now draws FOUR sprites (two in 053,
+   one before that) — three companions jittered within the cell,
+   each with its own depth.
+   Post-v3 study 058. Calvin: MAKE THE DOTS LARGER AND THE LINES
+   THICKER. Dot radius factor 1.3 -> 2.0; line weight 1.6px ->
+   2.4px (chords and chain alike).
+   Post-v3 study 059. Calvin: EXTEND THE LOOP BY 4 SECONDS, to
+   give the gradients more time to run their course. PASS_MS
+   16000 -> 20000 (shift still 3.5s; settled 12.5s -> 16.5s).
+   The colour rate eases 0.48 -> 0.364 steps/s so the wheel
+   still completes exactly once per loop — the same full course,
+   run slower. Rotation follows the loop as always.
+   Study 060. Calvin: IT LOADS A BIT HEAVY — CLEAN UP ANY CODE
+   OR REDUCE THE WEIGHT ON CPU. A performance pass that changes
+   NO output: (1) the projection's tilt/rotation trig is computed
+   once per frame instead of once per sprite; (2) the cloud's
+   per-cell hash values are precomputed once into tables instead
+   of a Math.sin per sprite per frame; (3) both fields' inner
+   loops skip bounds checks for interior cells (same sums, same
+   order); (4) the cage test gains an inscribed fast path —
+   sprites well inside skip the plane loop entirely; (5) the
+   old 2D blit renderers (renderLenia/renderSmooth + their
+   canvases), dead since the volumetric turn, are removed.
+   Study 061. Calvin: CAN THE SPRITE CLOUD GO THROUGH A COLOR
+   GRADIENT PER LOOP AS WELL? Yes — the cloud's hue is now
+   carried by the same colour clock as the dots and lines: from
+   its violet band it travels the full spectrum across the
+   settled stretch and lands back on its band as the loop ends,
+   exactly one cycle per loop, freezing during the shift just
+   as the line colours do. (The slow huePhase drift no longer
+   drives the cloud's base; the film bands still crawl with it.)
+   Study 062. Calvin: PUT A SMALLER DARK GREY DOT ONTO EACH
+   POINT DOT AT 80% OPACITY. Each point dot gains a dark grey
+   pupil (rgb 46,46,46) at 24% of its radius, centred on top of
+   the Ink core — bead, pale ring, dark pupil. Ghosts carry the
+   pupil too, fading with them.
+   Study 063. Calvin: REPLACE THE PALE RING WITH THE DARK GREY
+   CIRCLE. The Ink core is gone; in its place the dark grey
+   circle sits at the ring's own size (42% of the dot), still at
+   80% opacity — bead and dark centre, two layers. Ghosts match.
+   Study 064. Calvin: REDUCE THE SIZE OF THE BEADS SLIGHTLY.
+   Dot radius factor 2.0 -> 1.7 (the grey centre scales with
+   its bead, as always).
+   Study 065. Calvin: CAN I SEE IT WITH THE SPOKES PUT BACK,
+   WITH THE LINEWORK PARAMETERS. The spokes return: from the
+   organism's projected centre to every point, drawn in the
+   linework's own terms — each spoke in its point's current
+   palette colour, 2.4px, full strength — laid under the chords
+   so the web still crosses over them.
+   Study 066. Calvin locked 065 as v4, then: LETS PLAY WITH THE
+   GENERATION PARAMETERS — the dot count maxes and mins out.
+   He is right: the count is dealt rr(9, 15) = 9-14 points
+   (study 034 set that cap, down from 9-21). This study makes
+   the range two variables (CNT_LO / CNT_HI, defaulting to the
+   locked 9 / 15) and adds a #counts sheet: four deals at four
+   ranges — 5-8, 9-14 (current), 15-21, 22-30 — so the count's
+   effect can be seen side by side. Live mode is unchanged.
+   Study 067. Calvin: LETS DO 9 TO 19, AND MAKE THE BEAD SIZE
+   UNIFORM AND CONSISTENT ACROSS LOOPS. The count range widens
+   to 9-19. The beads lose their dealt sizes (tip rr(2.0, 4.6)
+   made every bead — and every loop — a different size): one
+   fixed radius BEAD_R = 5.6, the old average, varied only by
+   perspective. The grey centres scale with their beads.
+   Study 069. Calvin picked the BACKDROP LATTICE from the
+   background menu: a huge, dim triangular lattice — the room
+   behind the organism — dealt from its own stream off the same
+   seed (spacing and rotation offset are dealt), drawn behind
+   everything in warm ink, turning with the organism at 0.16x
+   its speed. Built once as two paths (inner brighter, outer
+   fainter, dots at the crossings), so a frame costs two strokes
+   and a fill. Separate from the structure, related by seed,
+   geometry and motion.
+   Study 070. Calvin: BRIGHTER AND MORE COMPLEX PATTERNING.
+   The lattice weave tightens (spacing 80-102 -> 52-68), the
+   ink roughly doubles (lines 0.13/0.07, dots 0.18), and an
+   intersecting CIRCLE layer joins the triangle grid — a
+   circle on every lattice point at radius spacing/2, passing
+   through its neighbours' centres: the circle-lattice over
+   the triangle grid, in warm ink behind the organism.
+   Study 071. Calvin: STRETCH THE LATTICE VERTICALLY AND
+   REMOVE THE ROTATION. The room now stands still — only its
+   dealt offset angle remains — and the whole lattice (grid,
+   circles, dots) is scaled 1.35x in Y: taller triangles,
+   oval circles, a room that reaches up.
+   Study 072. Calvin: LEVEL THE BACKGROUND, THEN STRETCH
+   VERTICALLY STEEPLY. The dealt offset angle goes too — the
+   lattice stands plumb level — and the vertical stretch
+   steepens from 1.35x to 2.2x: long tall triangles, ovals
+   drawn out into arches.
+   Study 073. Calvin: STEEPEN TO 2.7x.
+   Study 074. Calvin: STEEPEN AT 3X AND CENTER TO HEIGHT.
+   The stretch goes to 3.0x, and the lattice is rebuilt
+   centred by construction: a crossing sits at the exact
+   centre of the frame and the rows run symmetric above and
+   below it (before, the rows started from the disc's edge,
+   so the pattern's phase against the frame was arbitrary).
+   Study 075. Calvin: BRING THE STRETCH STEEPNESS TO 2 AND
+   KEEP CENTERED TO HEIGHT. LAT_SY 3.0 -> 2.0; the centred
+   construction stands.
+   Study 076. Calvin: REPLACE THE BACKGROUND LATTICE WITH A
+   TESSELLATION OF THE GENERATED RADIOLARIA, IN THE SAME COLOR.
+   The lattice (069-075) is removed entirely. In its place: the
+   current deal's own web — chords, spokes, beads — stamped
+   across the frame in a 4x4 tessellation, alternate cells
+   mirrored, in the lattice's warm ink (chords 0.10, spokes
+   0.07, beads 0.16). The portrait is the deal projected at the
+   swap moment's angle. Pre-rendered to an offscreen canvas
+   once per deal, so a frame costs one drawImage; the room
+   re-deals when the organism does.
+   Study 077. Calvin: 3X3, LARGER WEBS, BRIGHTER — one line
+   each. The tessellation drops to 3x3 cells; the stamp fit
+   rises from 0.46 to 0.60 of the cell, so the webs swell
+   past their cell edges and interlock; the ink brightens
+   (chords 0.16, spokes 0.11, beads 0.24).
+   Study 078. Calvin: MAKE THE LINES SLIGHTLY THINNER AND
+   THE BEADS SMALLER. All linework 2.4px -> 2.0px (chords,
+   chain, spokes); BEAD_R 5.6 -> 4.8, ghosts matching. The
+   tessellation is untouched.
+   Study 079. Calvin: CAN THE BACKGROUND QUICKLY FADE IN AT
+   THE START AND QUICKLY FADE OUT AT THE END? The tessellation
+   now rides an envelope over the pass: a 1.2s smoothstep fade
+   in, full through the middle, a 1.2s fade out — so the room
+   materializes as the deal settles and dissolves before the
+   trigger, which also hides the re-deal swap completely.
+   Study 080. Calvin: REMOVE THE LINES FROM THE BACKGROUND,
+   LEAVING JUST THE DOTS. The tessellation stamps lose their
+   chords and spokes; only the deal's bead dots remain, in the
+   same warm ink at the same 0.24 — the wall becomes a field
+   of ghost points, the organism's vertices without its web.
+   Study 081. Calvin: CAN THE PIECE BE 'TAP TO TOUCH' LIKE
+   TONAL — THE VIEWER SPINS THE STRUCTURE BY TOUCHSCREEN OR
+   MOUSE? Yes: pointer drag now adds a viewer spin on top of
+   the clock rotation (0.008 rad/px) and tips the tilt
+   (0.006 rad/px, clamped +-1.0 rad around the built-in 0.42).
+   Release mid-swing and the piece flings, inertia decaying
+   at 0.94/frame, while the slow clock rotation carries on
+   underneath. touch-action: none on the canvas so a drag
+   spins instead of scrolling. The v7 lock is untouched —
+   this is an audition on top of it.
+   Study 082. Calvin: IT CAN'T MAKE FULL SPINS — FIX THAT,
+   AND ADD PINCH TO ZOOM. He was right: 081's tilt was
+   clamped to +-1.0 rad, so the piece could never pitch over
+   the top. The euler offsets are replaced by a QUATERNION
+   TRACKBALL: drags rotate the view in screen space, any
+   direction, endlessly — full spins, flips, rolls, no poles
+   and no clamps. The projection now runs through a single
+   matrix M = trackball x tilt x clock-yaw; untouched, the
+   piece renders exactly as v7. PINCH TO ZOOM joins it (two
+   pointers, ZOOM 0.45-2.6), plus mouse-wheel zoom on
+   desktop. Fling inertia rides the trackball too.
+   Study 083. Calvin: CAN WE DO MORE WITH THE LENIA AND
+   SHIMMER? LOOKING FOR A PEARLESCENT APPEARANCE. The living
+   cloud goes nacre: saturation drops from a flat 100% to a
+   film-driven 54-72% (band crests go silvery, troughs keep
+   the tint), the lightness base lifts 63 -> 72 so the flesh
+   reads milky first and coloured second, the thin-film band
+   deepens (0.22 -> 0.34) and now also takes a gentle term
+   from the view depth, so the sheen drifts as the piece
+   turns or is spun — iridescence, not just colour. The
+   fields, the rate limiter and the alpha all stand.
+   Study 084. Calvin: CAN I SEE IT WITH THE WIDER SHEEN
+   BANDS? The film's spatial frequency halves — the depth
+   term 1.8 -> 0.9 and the view term gentled to match
+   (0.0009 -> 0.0005) — so each pearly band spans twice the
+
+   Study 086. Calvin picked the line weight from the 085
+   samples (1.2 / 2.8 / 3.6 against the standing 2.0):
+   2.3px — between the standing weight and the heavy sample,
+   applied at all three line sites (chords, spokes, chain).
+
+   Study 087. Calvin: CAN WE SPREAD THE BACKGROUND PATTERN
+   IN A MORE SYMMETRICAL WAY? The 3x3 tessellation gives way
+   to a KALEIDOSCOPE: the deal's dots are spread under the
+   dihedral group about the frame's centre — 8 rotations,
+   each mirrored, 16 placements per dot — so the wall is
+   perfectly symmetrical whatever the deal deals, a mandala
+   of the current token. Same warm ink, same dots only, same
+   fade with the pass; the radius reaches just past the
+
+   Study 088. Calvin: FOR THE RADIOLARIA SPAWN POINT, CAN
+   WE HAVE THE DOTS AND LINEWORK FADE IN OR OUT, DEPENDING
+   ON IF MORE IS ADDED OR TAKEN AWAY? Yes — presence now
+   rides the shift. Points the new deal ADDS are born at the
+   centre invisible and fade IN across the 3.5s shift: bead,
+   dark centre, spokes, chords and chain all at the point's
+   own presence (a chord fades at the weaker of its two
+   ends). Points the new deal DROPS now fade their LINEWORK
+   out too — ghost spokes and chords at (1 - morphK)
+   alongside the ghost dots that already faded. Survivors
+
+   Study 089. Calvin: FOR THE CENTRAL AXIS DOT ONLY, CAN WE
+   REMOVE THE WANDERING MOTION? IT KEEPS SNAPPING BACK AT
+   THE LOOP POINT. Probed first: the beads themselves jump
+   0.00px at the trigger (the 046 seam holds) — the one
+   element that both wanders and snaps is the hub, the knot
+   where every spoke converges on the axis: 9.9px jump at
+   the loop point, 9.4px of wander over 5 settled seconds,
+   because it was averaged from the WANDERING points. The
+   hub is now averaged from the BASE positions (dealt +
+   gliding, no wander) and, across a shift, glides from the
+   old deal's centre to the new one on the same morph: the
+   axis point stands steady while the beads keep their
+
+   Study 090. Calvin: CAN I SEE IT WITH THE GLASSY PANES
+   MORE VISIBLE? The pane alpha base rises 0.05 -> 0.16 —
+   a little over three times — with the depth and facing
+   terms untouched, so the facets catch the light the same
+   way, just present: glass over the pearl. Everything else
+
+   Study 091. Calvin: CAN THE DROPPED PANES FADE OUT LIKE
+   THE DOTS AND LINES? Yes — the old deal's hull faces that
+   touch a dropped point now draw through the shift at the
+   live panes' own strength x (1 - morphK): survivor corners
+   ride the living web, dropped corners ride their ghost
+   positions, and the facet dissolves with its points.
+
+   Study 092. Calvin: THIS IS GOOD, CAN THE PANES GIVE A
+   BLUR EFFECT LIKE FOGGED GLASS? Each frame, what stands
+   under the panes (room + cloud) is snapshotted and blurred
+   small; every facet then draws that diffuse copy clipped
+   to itself under its usual complement tint — the pearl
+   behind a pane goes soft, the wire on top stays sharp.
+   Ghost panes (091) fog too, their diffuse copy fading
+   with them. Where canvas filters are unsupported the
+
+   Study 093. Calvin: REDUCE THE WANDERING DISTANCE AND
+   SPEED ON THE DOTS, REDUCE THE OVERALL ROTATION SPEED,
+   AND SET THE LOOP POINT TO 33 SECONDS. Wander: roam radii
+   halved (12-26 -> 6-13, 8-20 -> 4-10), sway amplitude
+   halved (4-8 -> 2-4), sway rate halved (1.2-2.4 -> 0.6-1.2
+   rad/s), and the roam orbit itself runs at half rate —
+   on top of the longer loop slowing it further. Rotation:
+   a quarter turn per loop instead of a half (2.7 deg/s,
+   was 9). Loop: PASS_MS 20000 -> 33000; the shift stays
+   3.5s, so the settled stretch grows to 29.5s. Colour
+
+   Study 094. Calvin: CAN THE BACKGROUND DOTS SLOWLY AND
+   BRIEFLY FLARE IN BRIGHTNESS AT THE HALFWAY POINT IN THE
+   LOOP? Yes — the kaleidoscope dot sheet is drawn a second
+   time with 'lighter' compositing through a smooth six-second
+   window centred on the loop midpoint (13.5s-19.5s of the
+   33s loop, peak at 16.5s). Only the background dots flare;
+
+   Study 095. Calvin: CAN THE RADIOLARIA SPOKES BECOME
+   VISIBLE DURING THE BRIGHTNESS BLOOM ON THE BACKGROUND
+   PATTERN? ALSO CLEAN UP UNUSED CODE AND DEBUG. The
+   kaleidoscope room now builds a matching spoke sheet —
+   radial warm-ink lines from the centre to every background
+   dot, under the same 8-rotation x mirror spread — and draws
+   it only inside the mid-loop bloom window, rising and
+   falling with the flare. Cleanup in this pass: two dead
+   locals removed (the fog snapshot's unused scale pair and
+   the chord loop's unused rank value); no behaviour change
+
+   Study 096. Calvin: ON THE BACKGROUND, RATHER THAN
+   SPOKES, CAN WE ADD LINE WORK TO THE DOT CLUSTERS TO
+   APPEAR AS SMALL CONSTELLATIONS? The spoke sheet is
+   replaced: the bloom sheet now links each background dot
+   to its near neighbours (within 61px at full frame), so
+   during the mid-loop bloom the clusters briefly draw
+   themselves into small constellations while the dots
+   flare. Outside the window the room is dots only, as
+
+   Study 097. Calvin: ADD THE SPOKES BACK ONTO THE
+   BACKGROUND FLARE BLOOM AND HAVE ALL OF THE BLOOM
+   LINEWORK HOLD VISIBLE SLIGHTLY LONGER, FOR 5 SECONDS.
+   The spoke sheet returns alongside the constellation
+   sheet — both draw during the bloom. The bloom envelope
+   is reshaped from a 6-second swell to an 11-second
+   trapezoid centred on the loop midpoint: 3s rise, a full
+   5s HOLD at peak, 3s fall (11.0s-22.0s of the 33s loop).
+   The dots' additive flare rides the same envelope, so
+
+   Study 098 (from locked v11). Calvin: LET'S MAKE THE
+   BACKGROUND BLOOM AND LINEWORK HOLD FOR 6 SECONDS AT ITS
+   PEAK BEFORE FADING BACK. The hold stretches 5s -> 6s;
+   the window widens to 12s, still centred on the loop
+   midpoint (10.5s-22.5s of the 33s loop): 3s rise, 6s
+   hold, 3s fall. Nothing else moves.
+   Study 100 (from 098; the 099 ray extension was struck
+   by Calvin before this). Calvin: LET'S REMOVE THE
+   CENTRAL SPOKES FROM THE BACKGROUND BLOOM. The spoke
+   sheet is gone entirely — construction, draw call and
+   global swept, no orphans. During the bloom the room
+   now shows only the flaring dots and the constellation
+   links between them.
+   Study 101. Calvin: RATHER THAN HAVING THE BACKGROUND
+   LINEWORK CONNECT NEAREST NEIGHBORS, CAN WE HAVE
+   LINEWORK SET FOR CLUSTERS ACROSS EXTERIOR LAYERS? THE
+   LINE WORK CREATES RINGS IN SOME ARRANGEMENTS THAT I
+   DON'T CARE FOR. The nearest-neighbour rule is replaced:
+   only EXTERIOR dots (outer field, radius >= 30% of the
+   frame from the centre) take linework. They are grouped
+   into clusters by proximity, and each cluster is drawn
+   as a minimum spanning tree — every cluster connected,
+   and a tree by construction, so a closed ring can never
+   form. The inner field stays bare dots.
+   Study 102. Calvin: LET'S BRING IN THE LOOP LENGTH TO
+   27 SECONDS TOTAL. PASS_MS 33000 -> 27000. Everything
+   keyed to the loop follows by construction: the shift
+   stays 3.5s (settled stretch now 23.5s), the bloom
+   window re-centres on the new midpoint (7.5s-19.5s,
+   the 6s hold intact at 10.5s-16.5s), rotation stays a
+   quarter turn per loop (now 3.3 deg/s). Colour timing
+   untouched, per the standing precedent.
+   Study 103 — CLEAN + DEBUG PASS (Calvin's word, ahead of
+   the v12 lock and the deployment packet).
+   Study 104 — FOG SNAPSHOT MOVED (Calvin, 2026-12-10: 'the
+   lenia and shimmer are no longer visible'). The 103 fix made
+   the fog backdrop draw for the first time — and exposed the
+   second half of the 092 flaw: the snapshot was taken at the
+   top of drawVolume, when the canvas held the room alone, so
+   every facet painted an opaque blur of empty room OVER the
+   flesh drawn beneath the panes. The snapshot now happens
+   after the flesh, before the panes: each facet diffuses the
+   room AND the cloud that actually stand beneath it. Nothing
+   else changes.
+   Study 105 — BACKDROP HALVED (Calvin's word, for the shimmer):
+   the fog backdrop now draws at half strength over the live
+   flesh, so the unblurred cloud — speckle and shimmer grain
+   included — shows through each facet alongside its own
+   diffused copy. The ghost's backdrop halves with it.
+   Study 106 — BRIGHTER FLESH (Calvin: 'can the lenia and
+   shimmer brightness be increased for more presence behind
+   the panes?'): the intensity mix counts both fields at full
+   weight (lv 0.85 -> 1.0, sv 0.75 -> 0.9), the sprite alpha
+   ceiling rises 0.52 -> 0.66, and the pearlescent lightness
+   base rises 72 -> 75 with a steeper intensity slope.
+   Study 107 — BRIGHTNESS LADDER step (Calvin asked to see it
+   pushed further in steps): shimmer weight to 1.0, sprite
+   alpha ceiling 0.78, pearlescent lightness
+   Study 110 — MAGENTA LENIA (Calvin, on the 107 step): each
+   flesh sprite's hue bends toward magenta (300 degrees) in
+   proportion to the lenia's share of its intensity, so the
+   lenia body reads magenta while shimmer-led sprites keep
+   the spectrum colour; the thin-film sheen still modulates
+   saturation and lightness over both.
+   Study 111 — MAGENTA DEPTH: the 110 hue bend alone washed
+   out at pearlescent lightness (the still read silvery). By
+   the same lenia share, saturation now rises (+30) and
+   lightness deepens (x0.75), so lenia-led sprites carry a
+   true magenta while shimmer-led sprites stay pale.
+   Study 112 — A LITTLE PALER (Calvin, on 111: 'little paler
+   but yes this is good'): the magenta depth softens — the
+   saturation lift drops +30 -> +20 and the lightness depth
+   x0.75 -> x0.85 at full lenia share.
+   78 + inten*12.
+   CLEAN: full scans, all negative — 28/28 functions
+   referenced, 52/52 globals used, 0 dead locals, no
+   console/debug statements, no Math.random, no orphans
+   from the removed swarm/spoke code. Nothing to remove;
+   the 095/100 sweeps held.
+   DEBUG — ONE REAL BUG FOUND AND FIXED: since 092 the
+   fogged-glass backdrop NEVER composited. fogPane's
+   backdrop drawImage took its destination size from W
+   and H, but inside drawVolume both are shadowed (W is
+   the wandering-points array, H the Lenia field size),
+   so the draw silently no-opped in browsers and the
+   panes have shown tint alone. Probe-confirmed on 102:
+   the recorded destination width was the points object
+   itself. Fixed: the destination now comes from the
+   canvas itself (cvs.width / SCALE). v12 is the first
+   build with true fog.
+   Study 113 — BRIGHTER ROOM, PROPORTIONATE BLOOM (Calvin):
+   the background dots' base brightness rises to what the
+   bloom used to reach (ink 0.24 -> 0.42), and the bloom —
+   the additive flare pass over the same sheet — climbs by
+   the same proportion (effective 0.42 -> 0.735 at full
+   bloom, the 1.75x lift preserved exactly). The constellation
+   link ink scales with it (0.20 -> 0.35).
+   Study 114 — SHIFTING LENIA GRADIENT (Calvin): the lenia's
+   colour is no longer fixed magenta — its target hue starts
+   at magenta and travels the full spectrum once per loop on
+   the colour clock, so the flesh body slowly cycles colour
+   while the shimmer stays pale spectrum over it.
+   FORMAT (Calvin, 2026-12-10): 1080p at 60 fps. The
+   canvas backing is 1080x1080 behind a 1.5x transform —
+   all drawing stays in the tuned 720 space and rasterises
+   at 1080, so beads, linework, wander and fog all scale
+   with the frame exactly; the background sheets are built
+   natively at 1080. A 15ms gate caps high-refresh
+   displays at the tuned 60 fps cadence. Display size
+   unchanged (CSS still caps at 720px).
+   the whole bloom breathes as one.
+   locked.
+   from the cleanup itself.
+   the organism, cloud and linework are untouched.
+   timing untouched.
+   snapshot stays sharp and the panes fall back to tinting.
+   Faces among survivors alone stay the live hull's business.
+   is v10 exactly.
+   wander around it, and nothing about it snaps.
+   never dim. The settled piece is unchanged.
+   mid-edges so the pattern fills the room.
+   Beads stay 4.8. Everything else is 084 exactly: the
+   wide-band pearl, the trackball, the pinch zoom.
+   volume: broad washes of silver and tint instead of fine
+   striping. Everything else is 083 exactly. Rotation is now
+   continuous (it used to reset hidden inside the shrink); the
+   swarm is dealt once and persists; the per-deal hue jump is
+   dropped. The shimmer stays out of the cloud (and is no longer
+   seeded per trigger — seedSmooth returns if the shimmer does).
+   Calvin delta on 044: BRING THE LENGTH TO 16 SECONDS. The loop
+   is now 16s: a 3.5s shift, then 12.5s settled. The rotation
+   follows the loop (still half a revolution per pass, so it turns
+   a touch faster). Colour travel is untouched at 0.35 steps/s —
+   with less settled time per loop, a full wheel now spans about
+   1.4 loops instead of one; say the word and it goes to 0.48 to
+   complete the wheel inside every loop again.
+   Calvin on 045: A FRAME JITTER AT THE LOOP END / START POINT.
+   Two seam faults, both fixed. (1) THE WANDER SNAPPED: the sway
+   and roam were timed on the PASS clock, which resets at the
+   trigger — so at the first shift frame every point's wander
+   offset teleported (up to ~50px counting the new deal's fresh
+   roam). The wander now runs on a continuous global clock and its
+   offsets crossfade across the shift like everything else: at
+   morph zero the drawn points are exactly where the last settled
+   frame left them. (2) THE SEEDING FREEZE: dealing + pre-rolling
+   the next flesh took a synchronous bite (~0.5s) out of the
+   trigger frame — a visible stutter at full size. The next deal
+   is now PREPARED IN THE BACKGROUND during the settled stretch —
+   dealt and bare-seeded in one frame, then pre-rolled five steps
+   per frame — so the loop point itself is just a swap.
+   Calvin delta on 046: MAKE THE PANES NEARLY INVISIBLE. Base
+   alpha 0.17 -> 0.05 — the glass is now a whisper: the sheen
+   shaping (brighter where a pane faces you) is unchanged, so
+   what little shows still behaves like glass.
+   Calvin delta on 047: BRING THE SHIMMER BACK. The SmoothLife
+   wash returns to the sprite cloud at its pre-diagnostic blend —
+   growth 0.85 + shimmer 0.75 on the slow breath — now protected
+   by everything the flicker hunt built: the rate-limited
+   brightness, the half-pace growth, the volume-anchored film.
+   The wash is seeded and pre-rolled per deal again, prepared in
+   the background alongside the flesh (120 steps, sliced five per
+   frame), and its breath runs on the global clock so there is no
+   dip at the seam.
+   Calvin delta on 048: THE GRADIENT SHIFT COMPLETES A FULL
+   CYCLE PER LOOP (the opt-in quoted at 045, now taken). The
+   colour clock still runs only while settled — 12.5s of the 16s
+   loop — so the rate goes 0.35 -> 0.48 steps/s: 12.5 x 0.48 = 6,
+   the whole six-colour wheel, once per loop.
+   Calvin delta on 049: BRING THE PARTICLE SWARM LOCKED INTO THE
+   STRUCTURE WITH THE SPRITE CLOUD, GIVE THE DOTS DIFFERENT
+   COLOURS, AND APPLY THE GRADIENT SHIFT TO THEM AS WELL. The
+   outer dust shell is gone: the flock is now dealt THROUGH THE
+   VOLUME (normalised ball coordinates, so it fits every deal),
+   trapped by the same live cage as the cloud, dissolving at the
+   panes the same way. Each particle is dealt its own colour from
+   the synth palette and rides the same colour clock — the full
+   wheel per loop, desynchronised per particle. The twinkle
+   stays.
+   Calvin delta on 050: REMOVE THE PARTICLE SWARM — NOT NEEDED
+   HERE. The flock is out entirely: no particles inside or out.
+   What remains is the organism itself — linework, panes, and the
+   living cloud.
+   Calvin delta on 051: MAKE THE LIVING CLOUD MORE PROMINENT IN
+   COLOUR, BRIGHTNESS AND SHEEN. The opal mix is re-graded:
+   saturation 84 -> 100%, lightness 82-91 -> 63-74 (the pale wash
+   was bleaching the hue out), alpha ceiling 0.34 -> 0.52, and the
+   thin-film band deepened (0.15 -> 0.22) and given a gleam — the
+   film now swings the lightness too, so the sheen moves through
+   the body as it turns.
+   Calvin delta on 052: DOUBLE THE DENSITY. Each living cell now
+   draws TWO sprites — the second jittered within its cell with
+   its own depth — so the cloud's population doubles without
+   touching the field or its creatures. Same flesh, twice the
+   body.
+   Calvin on 053: I THINK I SAW A REMNANT OF THE PARTICLE SWARM.
+   He was right about the file: the study-050 removal cut the old
+   dealSwarm but left drawSwarm's body standing in the file,
+   orphaned with its inkS helper and the particleswarm stream —
+   dead code with no call sites (it could not draw), but a
+   remnant all the same. Swept properly here: drawSwarm, inkS,
+   and the swarm stream are gone; the only swarm mentions left
+   are in this header's history.
+   Calvin delta on 054: DROPPED POINTS SIMPLY FADE WHERE THEY
+   STAND. The ghosts no longer glide to the centre — each stays
+   at its own place in the formation, wandering as it always did,
+   and fades out across the shift.
+   Post-v3 study 056. Calvin: MAKE THE RADIOLARIA DOTS LARGER AND
+   ADD AN INK COLOURED DOT TO THE CENTRES. Dot radius factor
+   0.8 -> 1.3 (about 1.6x), and each dot now carries a core at
+   42% of its radius in the engine's Ink (the spectrum ink at 80%
+   lightness). Ghosts get the same treatment as they fade.
+   Post-v3 study 057. Calvin: DOUBLE THE LIVING CLOUD DENSITY
+   AGAIN. Each living cell now draws FOUR sprites (two in 053,
+   one before that) — three companions jittered within the cell,
+   each with its own depth.
+   Post-v3 study 058. Calvin: MAKE THE DOTS LARGER AND THE LINES
+   THICKER. Dot radius factor 1.3 -> 2.0; line weight 1.6px ->
+   2.4px (chords and chain alike).
+   Post-v3 study 059. Calvin: EXTEND THE LOOP BY 4 SECONDS, to
+   give the gradients more time to run their course. PASS_MS
+   16000 -> 20000 (shift still 3.5s; settled 12.5s -> 16.5s).
+   The colour rate eases 0.48 -> 0.364 steps/s so the wheel
+   still completes exactly once per loop — the same full course,
+   run slower. Rotation follows the loop as always.
+   Study 060. Calvin: IT LOADS A BIT HEAVY — CLEAN UP ANY CODE
+   OR REDUCE THE WEIGHT ON CPU. A performance pass that changes
+   NO output: (1) the projection's tilt/rotation trig is computed
+   once per frame instead of once per sprite; (2) the cloud's
+   per-cell hash values are precomputed once into tables instead
+   of a Math.sin per sprite per frame; (3) both fields' inner
+   loops skip bounds checks for interior cells (same sums, same
+   order); (4) the cage test gains an inscribed fast path —
+   sprites well inside skip the plane loop entirely; (5) the
+   old 2D blit renderers (renderLenia/renderSmooth + their
+   canvases), dead since the volumetric turn, are removed.
+   Study 061. Calvin: CAN THE SPRITE CLOUD GO THROUGH A COLOR
+   GRADIENT PER LOOP AS WELL? Yes — the cloud's hue is now
+   carried by the same colour clock as the dots and lines: from
+   its violet band it travels the full spectrum across the
+   settled stretch and lands back on its band as the loop ends,
+   exactly one cycle per loop, freezing during the shift just
+   as the line colours do. (The slow huePhase drift no longer
+   drives the cloud's base; the film bands still crawl with it.)
+   Study 062. Calvin: PUT A SMALLER DARK GREY DOT ONTO EACH
+   POINT DOT AT 80% OPACITY. Each point dot gains a dark grey
+   pupil (rgb 46,46,46) at 24% of its radius, centred on top of
+   the Ink core — bead, pale ring, dark pupil. Ghosts carry the
+   pupil too, fading with them.
+   Study 063. Calvin: REPLACE THE PALE RING WITH THE DARK GREY
+   CIRCLE. The Ink core is gone; in its place the dark grey
+   circle sits at the ring's own size (42% of the dot), still at
+   80% opacity — bead and dark centre, two layers. Ghosts match.
+   Study 064. Calvin: REDUCE THE SIZE OF THE BEADS SLIGHTLY.
+   Dot radius factor 2.0 -> 1.7 (the grey centre scales with
+   its bead, as always).
+   Study 065. Calvin: CAN I SEE IT WITH THE SPOKES PUT BACK,
+   WITH THE LINEWORK PARAMETERS. The spokes return: from the
+   organism's projected centre to every point, drawn in the
+   linework's own terms — each spoke in its point's current
+   palette colour, 2.4px, full strength — laid under the chords
+   so the web still crosses over them.
+   Study 066. Calvin locked 065 as v4, then: LETS PLAY WITH THE
+   GENERATION PARAMETERS — the dot count maxes and mins out.
+   He is right: the count is dealt rr(9, 15) = 9-14 points
+   (study 034 set that cap, down from 9-21). This study makes
+   the range two variables (CNT_LO / CNT_HI, defaulting to the
+   locked 9 / 15) and adds a #counts sheet: four deals at four
+   ranges — 5-8, 9-14 (current), 15-21, 22-30 — so the count's
+   effect can be seen side by side. Live mode is unchanged.
+   Study 067. Calvin: LETS DO 9 TO 19, AND MAKE THE BEAD SIZE
+   UNIFORM AND CONSISTENT ACROSS LOOPS. The count range widens
+   to 9-19. The beads lose their dealt sizes (tip rr(2.0, 4.6)
+   made every bead — and every loop — a different size): one
+   fixed radius BEAD_R = 5.6, the old average, varied only by
+   perspective. The grey centres scale with their beads.
+   Study 069. Calvin picked the BACKDROP LATTICE from the
+   background menu: a huge, dim triangular lattice — the room
+   behind the organism — dealt from its own stream off the same
+   seed (spacing and rotation offset are dealt), drawn behind
+   everything in warm ink, turning with the organism at 0.16x
+   its speed. Built once as two paths (inner brighter, outer
+   fainter, dots at the crossings), so a frame costs two strokes
+   and a fill. Separate from the structure, related by seed,
+   geometry and motion.
+   Study 070. Calvin: BRIGHTER AND MORE COMPLEX PATTERNING.
+   The lattice weave tightens (spacing 80-102 -> 52-68), the
+   ink roughly doubles (lines 0.13/0.07, dots 0.18), and an
+   intersecting CIRCLE layer joins the triangle grid — a
+   circle on every lattice point at radius spacing/2, passing
+   through its neighbours' centres: the circle-lattice over
+   the triangle grid, in warm ink behind the organism.
+   Study 071. Calvin: STRETCH THE LATTICE VERTICALLY AND
+   REMOVE THE ROTATION. The room now stands still — only its
+   dealt offset angle remains — and the whole lattice (grid,
+   circles, dots) is scaled 1.35x in Y: taller triangles,
+   oval circles, a room that reaches up.
+   Study 072. Calvin: LEVEL THE BACKGROUND, THEN STRETCH
+   VERTICALLY STEEPLY. The dealt offset angle goes too — the
+   lattice stands plumb level — and the vertical stretch
+   steepens from 1.35x to 2.2x: long tall triangles, ovals
+   drawn out into arches.
+   Study 073. Calvin: STEEPEN TO 2.7x.
+   Study 074. Calvin: STEEPEN AT 3X AND CENTER TO HEIGHT.
+   The stretch goes to 3.0x, and the lattice is rebuilt
+   centred by construction: a crossing sits at the exact
+   centre of the frame and the rows run symmetric above and
+   below it (before, the rows started from the disc's edge,
+   so the pattern's phase against the frame was arbitrary).
+   Study 075. Calvin: BRING THE STRETCH STEEPNESS TO 2 AND
+   KEEP CENTERED TO HEIGHT. LAT_SY 3.0 -> 2.0; the centred
+   construction stands.
+   Study 076. Calvin: REPLACE THE BACKGROUND LATTICE WITH A
+   TESSELLATION OF THE GENERATED RADIOLARIA, IN THE SAME COLOR.
+   The lattice (069-075) is removed entirely. In its place: the
+   current deal's own web — chords, spokes, beads — stamped
+   across the frame in a 4x4 tessellation, alternate cells
+   mirrored, in the lattice's warm ink (chords 0.10, spokes
+   0.07, beads 0.16). The portrait is the deal projected at the
+   swap moment's angle. Pre-rendered to an offscreen canvas
+   once per deal, so a frame costs one drawImage; the room
+   re-deals when the organism does.
+   Study 077. Calvin: 3X3, LARGER WEBS, BRIGHTER — one line
+   each. The tessellation drops to 3x3 cells; the stamp fit
+   rises from 0.46 to 0.60 of the cell, so the webs swell
+   past their cell edges and interlock; the ink brightens
+   (chords 0.16, spokes 0.11, beads 0.24).
+   Study 078. Calvin: MAKE THE LINES SLIGHTLY THINNER AND
+   THE BEADS SMALLER. All linework 2.4px -> 2.0px (chords,
+   chain, spokes); BEAD_R 5.6 -> 4.8, ghosts matching. The
+   tessellation is untouched.
+   Study 079. Calvin: CAN THE BACKGROUND QUICKLY FADE IN AT
+   THE START AND QUICKLY FADE OUT AT THE END? The tessellation
+   now rides an envelope over the pass: a 1.2s smoothstep fade
+   in, full through the middle, a 1.2s fade out — so the room
+   materializes as the deal settles and dissolves before the
+   trigger, which also hides the re-deal swap completely.
+   Study 080. Calvin: REMOVE THE LINES FROM THE BACKGROUND,
+   LEAVING JUST THE DOTS. The tessellation stamps lose their
+   chords and spokes; only the deal's bead dots remain, in the
+   same warm ink at the same 0.24 — the wall becomes a field
+   of ghost points, the organism's vertices without its web.
+   Study 081. Calvin: CAN THE PIECE BE 'TAP TO TOUCH' LIKE
+   TONAL — THE VIEWER SPINS THE STRUCTURE BY TOUCHSCREEN OR
+   MOUSE? Yes: pointer drag now adds a viewer spin on top of
+   the clock rotation (0.008 rad/px) and tips the tilt
+   (0.006 rad/px, clamped +-1.0 rad around the built-in 0.42).
+   Release mid-swing and the piece flings, inertia decaying
+   at 0.94/frame, while the slow clock rotation carries on
+   underneath. touch-action: none on the canvas so a drag
+   spins instead of scrolling. The v7 lock is untouched —
+   this is an audition on top of it.
+   Study 082. Calvin: IT CAN'T MAKE FULL SPINS — FIX THAT,
+   AND ADD PINCH TO ZOOM. He was right: 081's tilt was
+   clamped to +-1.0 rad, so the piece could never pitch over
+   the top. The euler offsets are replaced by a QUATERNION
+   TRACKBALL: drags rotate the view in screen space, any
+   direction, endlessly — full spins, flips, rolls, no poles
+   and no clamps. The projection now runs through a single
+   matrix M = trackball x tilt x clock-yaw; untouched, the
+   piece renders exactly as v7. PINCH TO ZOOM joins it (two
+   pointers, ZOOM 0.45-2.6), plus mouse-wheel zoom on
+   desktop. Fling inertia rides the trackball too.
+   Study 083. Calvin: CAN WE DO MORE WITH THE LENIA AND
+   SHIMMER? LOOKING FOR A PEARLESCENT APPEARANCE. The living
+   cloud goes nacre: saturation drops from a flat 100% to a
+   film-driven 54-72% (band crests go silvery, troughs keep
+   the tint), the lightness base lifts 63 -> 72 so the flesh
+   reads milky first and coloured second, the thin-film band
+   deepens (0.22 -> 0.34) and now also takes a gentle term
+   from the view depth, so the sheen drifts as the piece
+   turns or is spun — iridescence, not just colour. The
+   fields, the rate limiter and the alpha all stand.
+   Study 084. Calvin: CAN I SEE IT WITH THE WIDER SHEEN
+   BANDS? The film's spatial frequency halves — the depth
+   term 1.8 -> 0.9 and the view term gentled to match
+   (0.0009 -> 0.0005) — so each pearly band spans twice the
+
+   Study 086. Calvin picked the line weight from the 085
+   samples (1.2 / 2.8 / 3.6 against the standing 2.0):
+   2.3px — between the standing weight and the heavy sample,
+   applied at all three line sites (chords, spokes, chain).
+
+   Study 087. Calvin: CAN WE SPREAD THE BACKGROUND PATTERN
+   IN A MORE SYMMETRICAL WAY? The 3x3 tessellation gives way
+   to a KALEIDOSCOPE: the deal's dots are spread under the
+   dihedral group about the frame's centre — 8 rotations,
+   each mirrored, 16 placements per dot — so the wall is
+   perfectly symmetrical whatever the deal deals, a mandala
+   of the current token. Same warm ink, same dots only, same
+   fade with the pass; the radius reaches just past the
+
+   Study 088. Calvin: FOR THE RADIOLARIA SPAWN POINT, CAN
+   WE HAVE THE DOTS AND LINEWORK FADE IN OR OUT, DEPENDING
+   ON IF MORE IS ADDED OR TAKEN AWAY? Yes — presence now
+   rides the shift. Points the new deal ADDS are born at the
+   centre invisible and fade IN across the 3.5s shift: bead,
+   dark centre, spokes, chords and chain all at the point's
+   own presence (a chord fades at the weaker of its two
+   ends). Points the new deal DROPS now fade their LINEWORK
+   out too — ghost spokes and chords at (1 - morphK)
+   alongside the ghost dots that already faded. Survivors
+
+   Study 089. Calvin: FOR THE CENTRAL AXIS DOT ONLY, CAN WE
+   REMOVE THE WANDERING MOTION? IT KEEPS SNAPPING BACK AT
+   THE LOOP POINT. Probed first: the beads themselves jump
+   0.00px at the trigger (the 046 seam holds) — the one
+   element that both wanders and snaps is the hub, the knot
+   where every spoke converges on the axis: 9.9px jump at
+   the loop point, 9.4px of wander over 5 settled seconds,
+   because it was averaged from the WANDERING points. The
+   hub is now averaged from the BASE positions (dealt +
+   gliding, no wander) and, across a shift, glides from the
+   old deal's centre to the new one on the same morph: the
+   axis point stands steady while the beads keep their
+
+   Study 090. Calvin: CAN I SEE IT WITH THE GLASSY PANES
+   MORE VISIBLE? The pane alpha base rises 0.05 -> 0.16 —
+   a little over three times — with the depth and facing
+   terms untouched, so the facets catch the light the same
+   way, just present: glass over the pearl. Everything else
+
+   Study 091. Calvin: CAN THE DROPPED PANES FADE OUT LIKE
+   THE DOTS AND LINES? Yes — the old deal's hull faces that
+   touch a dropped point now draw through the shift at the
+   live panes' own strength x (1 - morphK): survivor corners
+   ride the living web, dropped corners ride their ghost
+   positions, and the facet dissolves with its points.
+
+   Study 092. Calvin: THIS IS GOOD, CAN THE PANES GIVE A
+   BLUR EFFECT LIKE FOGGED GLASS? Each frame, what stands
+   under the panes (room + cloud) is snapshotted and blurred
+   small; every facet then draws that diffuse copy clipped
+   to itself under its usual complement tint — the pearl
+   behind a pane goes soft, the wire on top stays sharp.
+   Ghost panes (091) fog too, their diffuse copy fading
+   with them. Where canvas filters are unsupported the
+
+   Study 093. Calvin: REDUCE THE WANDERING DISTANCE AND
+   SPEED ON THE DOTS, REDUCE THE OVERALL ROTATION SPEED,
+   AND SET THE LOOP POINT TO 33 SECONDS. Wander: roam radii
+   halved (12-26 -> 6-13, 8-20 -> 4-10), sway amplitude
+   halved (4-8 -> 2-4), sway rate halved (1.2-2.4 -> 0.6-1.2
+   rad/s), and the roam orbit itself runs at half rate —
+   on top of the longer loop slowing it further. Rotation:
+   a quarter turn per loop instead of a half (2.7 deg/s,
+   was 9). Loop: PASS_MS 20000 -> 33000; the shift stays
+   3.5s, so the settled stretch grows to 29.5s. Colour
+   timing untouched.
+   snapshot stays sharp and the panes fall back to tinting.
+   Faces among survivors alone stay the live hull's business.
+   is v10 exactly.
+   wander around it, and nothing about it snaps.
+   never dim. The settled piece is unchanged.
+   mid-edges so the pattern fills the room.
+   Beads stay 4.8. Everything else is 084 exactly: the
+   wide-band pearl, the trackball, the pinch zoom.
+   volume: broad washes of silver and tint instead of fine
+   striping. Everything else is 083 exactly.
+   Calvin delta on 007: the sizing RESTS at the peak for 7 seconds —
+   grow 6s, hold at full size 7s, shrink 6s — making the full pass
+   19 SECONDS.
+   Samples 001–010 remain on disk as auditions; nothing here is locked. */
+'use strict';
+var W = 720, H = 720;
+var cv = document.getElementById('c'), ctx = cv.getContext('2d');
+var SCALE = 1.5; ctx.setTransform(SCALE, 0, 0, SCALE, 0, 0); // 1080p backing (103): the tuned 720 space, rasterised at 1080 — every element scales with the frame
+
+function xmur3(str){for(var i=0,h=1779033703^str.length;i<str.length;i++){h=Math.imul(h^str.charCodeAt(i),3432918353);h=h<<13|h>>>19}return function(){h=Math.imul(h^h>>>16,2246822507);h=Math.imul(h^h>>>13,3266489909);return (h^=h>>>16)>>>0}}
+function sfc32(a,b,c,d){return function(){a>>>=0;b>>>=0;c>>>=0;d>>>=0;var t=(a+b|0)+d|0;d=d+1|0;a=b^b>>>9;b=c+(c<<3)|0;c=(c<<21|c>>>11)+t|0;return (t>>>0)/4294967296}}
+function stream(name){var s=xmur3('sporatic-radiolaria-003:'+name)();return sfc32(s, s^0x9e3779b9, s^0x85ebca6b, s^0xc2b2ae35)}
+var rng = stream('layer:radiolaria');
+function rr(a,b){return a+(b-a)*rng()}
+var rngL = stream('layer:lenia');
+function rrL(a,b){return a+(b-a)*rngL()}
+var rngW = stream('layer:smoothlife');
+function rrW(a,b){return a+(b-a)*rngW()}
+
+var huePhase = 0.38; // the radiolaria band of the spectrum
+var fogC = null, fogB = null; // FOGGED GLASS (092): the under-pane snapshot and its blurred copy
+function ink(alpha){
+  var h = ((huePhase % 1) + 1) % 1;
+  return 'hsla(' + Math.floor(h*360) + ',100%,80%,' + alpha + ')';
+}
+
+/* --- the Radiolaria generator: one deal = one skeleton --- */
+/* the synth palette: Tidal's six neon dot colours, as carried by the
+   Hash-Seed Harmonic Synthesizer */
+var PAL = [[182,255,0],[0,255,102],[0,240,255],[46,107,255],[139,43,255],[255,43,214]];
+function pcolMix(k, ci, ct){
+  var f = (ci + ct * 0.364 + k * 0.61) % 6; if (f < 0) f += 6; // 0.364 steps/s: the full wheel across the 16.5 settled seconds of each 20s loop
+  var i0 = Math.floor(f), fr = f - i0; fr = fr * fr * (3 - 2 * fr);
+  var c1 = PAL[i0], c2 = PAL[(i0 + 1) % 6];
+  return [Math.round(c1[0] + (c2[0] - c1[0]) * fr), Math.round(c1[1] + (c2[1] - c1[1]) * fr), Math.round(c1[2] + (c2[2] - c1[2]) * fr)];
+}
+/* --- the tessellation: the room re-walled with the organism itself (076) --- */
+var tessDeal = null, tessCanvas = null, tessBloomCanvas = null; // tessBloomCanvas: the constellation links (096), revealed only during the mid-loop bloom (the 095/097 spoke sheet was removed in 100)
+function buildTessellation(g, S, beta){
+  setRot(beta);
+  var cv = document.createElement('canvas'); cv.width = S; cv.height = S;
+  var c2 = cv.getContext('2d');
+  var cvS = document.createElement('canvas'); cvS.width = S; cvS.height = S;
+  var c3 = cvS.getContext('2d'); // the constellation sheet (096): neighbour links between the dots, drawn only during the bloom
+  var pts = [], maxR = 1, i;
+  for (i = 0; i < g.spokes.length; i++){
+    var pr = proj3(g.spokes[i].bx, g.spokes[i].by, g.spokes[i].bz, beta, 0, 0); // the deal's shell point (bx, by, bz)
+    pts.push([pr[0], pr[1]]);
+    var d = Math.hypot(pr[0], pr[1]); if (d > maxR) maxR = d;
+  }
+  var k = (S * 0.60) / maxR, cx = S / 2, cy = S / 2, dotR = Math.max(1.6, S * 0.0036); // KALEIDOSCOPE (087): the deal's reach maps to just past the mid-edges
+  c2.fillStyle = 'rgba(232,226,212,0.42)'; // BRIGHTER ROOM (113): the dots' base ink rises to the old bloom level (0.24 -> 0.42); the additive flare pass rides the same sheet, so the bloom climbs proportionately (0.42 + 0.42*0.75 = 0.735 effective, the same 1.75x lift as before)
+  c3.strokeStyle = 'rgba(232,226,212,0.35)'; c3.lineWidth = Math.max(1, S * 0.0015); // constellation links (096): warm ink, held back until the bloom — ink scaled with the dots (113: 0.20 -> 0.35, the same 1.75x)
+  var placed = []; // every background dot's final position, for the constellation links (096)
+  for (i = 0; i < pts.length; i++){
+    var px = pts[i][0] * k, py = pts[i][1] * k;
+    var r = Math.hypot(px, py), th = Math.atan2(py, px);
+    for (var kk = 0; kk < 8; kk++){
+      var a1 = th + kk * 0.7853982, a2 = -th + kk * 0.7853982; // 8 rotations, each mirrored — the dihedral spread
+      var ex1 = cx + r * Math.cos(a1), ey1 = cy + r * Math.sin(a1);
+      c2.beginPath(); c2.arc(ex1, ey1, dotR, 0, 6.2832); c2.fill();
+      placed.push([ex1, ey1]);
+      if (r >= 2){ var ex2 = cx + r * Math.cos(a2), ey2 = cy + r * Math.sin(a2);
+        c2.beginPath(); c2.arc(ex2, ey2, dotR, 0, 6.2832); c2.fill();
+        placed.push([ex2, ey2]); }
+    }
+  }
+  // EXTERIOR CLUSTER LINEWORK (101; replaces the 096 nearest-
+  // neighbour links, which chained the mirrored copies into
+  // closed rings): only dots in the outer field (radius >= 30%
+  // of frame from the centre) take linework. Proximity groups
+  // them into clusters, and each cluster is drawn as a MINIMUM
+  // SPANNING TREE — fully connected, and a tree by construction,
+  // so no closed ring can ever form
+  var extR = S * 0.30, linkT = S * 0.08, linkT2 = linkT * linkT; // cluster reach 58px at full frame: at 65px one dense deal chained the whole exterior into a single component; 58 keeps the clusters separate
+  var ext = [];
+  for (var ei = 0; ei < placed.length; ei++){
+    var erx = placed[ei][0] - cx, ery = placed[ei][1] - cy;
+    if (erx * erx + ery * ery >= extR * extR) ext.push(placed[ei]);
+  }
+  var cOf = new Array(ext.length).fill(-1), clusters = [];
+  for (var ci2 = 0; ci2 < ext.length; ci2++){ if (cOf[ci2] >= 0) continue;
+    var cl = [], stack = [ci2]; cOf[ci2] = clusters.length;
+    while (stack.length){ var a3 = stack.pop(); cl.push(a3);
+      for (var b3 = 0; b3 < ext.length; b3++){ if (cOf[b3] >= 0) continue;
+        var ddx = ext[b3][0] - ext[a3][0], ddy = ext[b3][1] - ext[a3][1];
+        if (ddx * ddx + ddy * ddy <= linkT2){ cOf[b3] = clusters.length; stack.push(b3); }
+      }
+    }
+    clusters.push(cl);
+  }
+  for (var cc = 0; cc < clusters.length; cc++){ var mem = clusters[cc];
+    if (mem.length < 2) continue;
+    var inT = {}; inT[mem[0]] = 1; // Prim: grow the tree by the shortest edge out of it
+    for (var step = 1; step < mem.length; step++){
+      var bA = -1, bB = -1, bD = Infinity;
+      for (var mi = 0; mi < mem.length; mi++){ if (!inT[mem[mi]]) continue;
+        for (var mj = 0; mj < mem.length; mj++){ if (inT[mem[mj]]) continue;
+          var ex2 = ext[mem[mj]][0] - ext[mem[mi]][0], ey2 = ext[mem[mj]][1] - ext[mem[mi]][1], ed2 = ex2 * ex2 + ey2 * ey2;
+          if (ed2 < bD){ bD = ed2; bA = mem[mi]; bB = mem[mj]; }
+        }
+      }
+      inT[bB] = 1;
+      c3.beginPath(); c3.moveTo(ext[bA][0], ext[bA][1]); c3.lineTo(ext[bB][0], ext[bB][1]); c3.stroke();
+    }
+  }
+  tessBloomCanvas = cvS;
+  return cv;
+}
+var CNT_LO = 9, CNT_HI = 20; // the dot-count range (066 made it variables; 067: widened to 9-19 at Calvin's direction)
+var BEAD_R = 4.8; // the bead radius at unit perspective (067: uniform — the same size in every loop; 078: slightly smaller, 5.6 -> 4.8)
+function dealRadiolaria(R, capR3){
+  var n = Math.floor(rr(CNT_LO, CNT_HI)), rot = rr(0, 6.2832), spokes = []; // point count: CNT_LO..CNT_HI-1 (locked range 9-14, set at 034; was 9-21)
+  for (var i=0;i<n;i++) spokes.push({
+    a: rot + (i/n)*6.2832 + rr(-0.07, 0.07),
+    l: rr(0.7, 1.25), w: rr(1.0, 2.4),
+    tip: rr(2.0, 4.6), spike: rng() < 0.3 });
+  var rings = [], nR = Math.floor(rr(1, 4));
+  for (var j=0;j<nR;j++) rings.push(rr(0.25, 0.85));
+  rings.sort();
+  var webR = 0, webR3 = 0;
+  for (var k=0;k<spokes.length;k++){
+    spokes[k].roamA = rr(6, 13); spokes[k].roamB = rr(4, 10); spokes[k].roamP = rr(0, 6.2832); spokes[k].roamD = rng() < 0.5 ? -1 : 1; // WANDER DISTANCE HALVED (093)
+    spokes[k].swA = rr(2, 4); spokes[k].swP = rr(0, 6.2832); spokes[k].swW = rr(0.6, 1.2); // SWAY HALVED, DISTANCE AND SPEED (093)
+    if (spokes[k].l * R > webR) webR = spokes[k].l * R;
+    var phi = Math.acos(rr(-1, 1)), rad3 = spokes[k].l * R;
+    spokes[k].bx = rad3 * Math.sin(phi) * Math.cos(spokes[k].a);
+    spokes[k].by = rad3 * Math.cos(phi);
+    spokes[k].bz = rad3 * Math.sin(phi) * Math.sin(spokes[k].a);
+    spokes[k].ci = Math.floor(rr(0, 6)); // a dealt colour from the synth palette
+    if (rad3 > webR3) webR3 = rad3;
+  }
+  // grow the web a bit larger, clamped to a frame-safe radius
+  var WS = Math.min(1.22, (capR3 || 335) / webR3);
+  if (WS !== 1){ for (var s2=0;s2<spokes.length;s2++){ spokes[s2].bx *= WS; spokes[s2].by *= WS; spokes[s2].bz *= WS; } webR3 = webR3 * WS; }
+  // the shape's sides: convex-hull faces of the dealt points
+  var faces = [];
+  (function(){
+    var n = spokes.length, i, j, k, m;
+    for (i=0;i<n;i++) for (j=i+1;j<n;j++) for (k=j+1;k<n;k++){
+      var A = spokes[i], B = spokes[j], C2 = spokes[k];
+      var ux = B.bx-A.bx, uy = B.by-A.by, uz = B.bz-A.bz;
+      var vx = C2.bx-A.bx, vy = C2.by-A.by, vz = C2.bz-A.bz;
+      var nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+      var d = nx*A.bx + ny*A.by + nz*A.bz, pos = false, neg = false;
+      for (m=0;m<n;m++){ if (m===i||m===j||m===k) continue; var s3 = nx*spokes[m].bx + ny*spokes[m].by + nz*spokes[m].bz - d; if (s3 > 1e-6) pos = true; else if (s3 < -1e-6) neg = true; if (pos && neg) break; }
+      if (pos && neg) continue;
+      faces.push({ v: [i, j, k], zt: ((A.bz + B.bz + C2.bz) / 3) / (webR3 || 1) });
+    }
+  })();
+  // the hull's outward planes — the cloud's cage
+  var planes = [];
+  (function(){
+    var n = spokes.length, cx3 = 0, cy3 = 0, cz3 = 0, i;
+    for (i=0;i<n;i++){ cx3 += spokes[i].bx; cy3 += spokes[i].by; cz3 += spokes[i].bz; }
+    cx3 /= n; cy3 /= n; cz3 /= n;
+    for (i=0;i<faces.length;i++){
+      var A = spokes[faces[i].v[0]], B = spokes[faces[i].v[1]], C2 = spokes[faces[i].v[2]];
+      var ux = B.bx-A.bx, uy = B.by-A.by, uz = B.bz-A.bz;
+      var vx = C2.bx-A.bx, vy = C2.by-A.by, vz = C2.bz-A.bz;
+      var nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+      if (nx*(cx3-A.bx) + ny*(cy3-A.by) + nz*(cz3-A.bz) > 0){ nx = -nx; ny = -ny; nz = -nz; }
+      var nl = Math.sqrt(nx*nx + ny*ny + nz*nz) || 1;
+      planes.push({ ax: A.bx, ay: A.by, az: A.bz, nx: nx/nl, ny: ny/nl, nz: nz/nl });
+    }
+  })();
+  return { R: R, webR: webR, webR3: webR3, spokes: spokes, rings: rings, hub: rr(3, 6.5), lw: rr(1.2, 2.2), faces: faces, planes: planes };
+}
+var TILT = 0.42, FOC = 1400;
+/* --- the view rotation (082): a quaternion trackball riding on the clock --- */
+var M00 = 1, M01 = 0, M02 = 0, M10 = 0, M11 = 1, M12 = 0, M20 = 0, M21 = 0, M22 = 1; // the frame's rotation matrix
+var QV = [1, 0, 0, 0]; // the viewer's trackball quaternion (w, x, y, z) — identity until touched
+var ZOOM = 1; // pinch / wheel zoom (082)
+function qmul(a, b){ return [a[0]*b[0] - a[1]*b[1] - a[2]*b[2] - a[3]*b[3], a[0]*b[1] + a[1]*b[0] + a[2]*b[3] - a[3]*b[2], a[0]*b[2] - a[1]*b[3] + a[2]*b[0] + a[3]*b[1], a[0]*b[3] + a[1]*b[2] - a[2]*b[1] + a[3]*b[0]]; }
+function applyDrag(yawA, pitchA){ // rotate the trackball in screen space — yaw about the screen's vertical, pitch about its horizontal; no clamps, full spins
+  var qy = [Math.cos(yawA / 2), 0, Math.sin(yawA / 2), 0], qx = [Math.cos(pitchA / 2), Math.sin(pitchA / 2), 0, 0];
+  QV = qmul(qmul(qy, qx), QV);
+  var n = Math.hypot(QV[0], QV[1], QV[2], QV[3]) || 1; QV = [QV[0]/n, QV[1]/n, QV[2]/n, QV[3]/n];
+}
+function setRot(beta){ // M = Q * Tilt(TILT) * Yaw(beta); with Q at identity this is exactly the old projection
+  var cb = Math.cos(beta), sb = Math.sin(beta), ct = Math.cos(TILT), st = Math.sin(TILT);
+  var c00 = cb, c01 = 0, c02 = sb, c10 = st * sb, c11 = ct, c12 = -st * cb, c20 = -ct * sb, c21 = st, c22 = ct * cb;
+  var w = QV[0], x = QV[1], y = QV[2], z = QV[3];
+  var q00 = 1 - 2*(y*y + z*z), q01 = 2*(x*y - w*z), q02 = 2*(x*z + w*y);
+  var q10 = 2*(x*y + w*z), q11 = 1 - 2*(x*x + z*z), q12 = 2*(y*z - w*x);
+  var q20 = 2*(x*z - w*y), q21 = 2*(y*z + w*x), q22 = 1 - 2*(x*x + y*y);
+  M00 = q00*c00 + q01*c10 + q02*c20; M01 = q00*c01 + q01*c11 + q02*c21; M02 = q00*c02 + q01*c12 + q02*c22;
+  M10 = q10*c00 + q11*c10 + q12*c20; M11 = q10*c01 + q11*c11 + q12*c21; M12 = q10*c02 + q11*c12 + q12*c22;
+  M20 = q20*c00 + q21*c10 + q22*c20; M21 = q20*c01 + q21*c11 + q22*c21; M22 = q20*c02 + q21*c12 + q22*c22;
+}
+/* --- tap to touch (081; trackball + pinch 082): drag to spin any direction, pinch to zoom --- */
+var spinVel = 0, tiltVel = 0, dragOn = false, pinchOn = false, dragX = 0, dragY = 0, pinchD = 0;
+var ptrs = new Map();
+cv.style.touchAction = 'none'; cv.style.cursor = 'grab';
+if (cv.addEventListener){
+  cv.addEventListener('pointerdown', function(e){ ptrs.set(e.pointerId, [e.clientX, e.clientY]); if (cv.setPointerCapture) cv.setPointerCapture(e.pointerId); spinVel = 0; tiltVel = 0;
+    if (ptrs.size === 2){ pinchOn = true; dragOn = false; var p = Array.from(ptrs.values()); pinchD = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); }
+    else { dragOn = true; dragX = e.clientX; dragY = e.clientY; cv.style.cursor = 'grabbing'; } });
+  cv.addEventListener('pointermove', function(e){ if (!ptrs.has(e.pointerId)) return; ptrs.set(e.pointerId, [e.clientX, e.clientY]);
+    if (pinchOn && ptrs.size === 2){ var p = Array.from(ptrs.values()); var d = Math.hypot(p[0][0] - p[1][0], p[0][1] - p[1][1]); if (pinchD > 0 && d > 0){ ZOOM *= d / pinchD; if (ZOOM > 2.6) ZOOM = 2.6; if (ZOOM < 0.45) ZOOM = 0.45; } pinchD = d; return; }
+    if (!dragOn) return; var dx = e.clientX - dragX, dy = e.clientY - dragY; dragX = e.clientX; dragY = e.clientY; applyDrag(dx * 0.008, dy * 0.006); spinVel = dx * 0.008; tiltVel = dy * 0.006; });
+  var spinEnd = function(e){ ptrs.delete(e.pointerId); if (ptrs.size < 2){ pinchOn = false; pinchD = 0; } if (ptrs.size === 1){ var p = Array.from(ptrs.values())[0]; dragOn = true; dragX = p[0]; dragY = p[1]; } else if (ptrs.size === 0){ dragOn = false; cv.style.cursor = 'grab'; } };
+  cv.addEventListener('pointerup', spinEnd);
+  cv.addEventListener('pointercancel', spinEnd);
+  cv.addEventListener('wheel', function(e){ e.preventDefault(); ZOOM *= (e.deltaY < 0 ? 1.08 : 0.925); if (ZOOM > 2.6) ZOOM = 2.6; if (ZOOM < 0.45) ZOOM = 0.45; }, { passive: false });
+}
+function proj3(x, y, z, beta, cx, cy){
+  var xr = M00 * x + M01 * y + M02 * z, yr = M10 * x + M11 * y + M12 * z, zr = M20 * x + M21 * y + M22 * z;
+  var ps = FOC / (FOC + zr);
+  return [cx + xr * ps * ZOOM, cy + yr * ps * ZOOM, zr, ps, xr, yr]; // [4],[5]: view-space x,y (z is [2]) — for the panes' normals; ZOOM scales the view (082)
+}
+function hashZ(i){ var v = Math.sin(i * 12.9898) * 43758.5453; return (v - Math.floor(v)) * 2 - 1; }
+/* the convex hull of a set of [x,y,z] points — the deal's brute-force
+   test, now run per frame on the live points so the panes and the
+   cage follow a shift exactly */
+function hullFaces(pts, R3){
+  var n = pts.length, out = [], i, j, k, m;
+  for (i=0;i<n;i++) for (j=i+1;j<n;j++) for (k=j+1;k<n;k++){
+    var A = pts[i], B = pts[j], C2 = pts[k];
+    var ux = B[0]-A[0], uy = B[1]-A[1], uz = B[2]-A[2];
+    var vx = C2[0]-A[0], vy = C2[1]-A[1], vz = C2[2]-A[2];
+    var nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+    var d = nx*A[0] + ny*A[1] + nz*A[2], pos = false, neg = false;
+    for (m=0;m<n;m++){ if (m===i||m===j||m===k) continue; var s3 = nx*pts[m][0] + ny*pts[m][1] + nz*pts[m][2] - d; if (s3 > 1e-6) pos = true; else if (s3 < -1e-6) neg = true; if (pos && neg) break; }
+    if (pos && neg) continue;
+    out.push({ v: [i, j, k], zt: ((A[2] + B[2] + C2[2]) / 3) / (R3 || 1) });
+  }
+  return out;
+}
+var cloudSint = null, cloudWarm = false; // the cloud's brightness memory, kept across deals so the glow crossfades at a shift
+function wobOff(q, tt, ph){ // a point's wander offset at global time tt / phase ph
+  var orb = ph * 3.1416 * q.roamD + q.roamP; // ROAM ORBIT AT HALF RATE (093)
+  return [Math.cos(orb) * q.roamA + Math.cos(tt * q.swW + q.swP) * q.swA,
+          Math.sin(orb) * q.roamB + Math.sin(tt * q.swW + q.swP) * q.swA,
+          Math.sin(tt * q.swW * 0.9 + q.swP * 1.7) * q.swA];
+}
+function drawVolume(g, prevG, morphK, cx, cy, el, passMs, beta, ct, gt){
+  var gt2 = (gt != null ? gt : (el || 0));
+  setRot(beta); // this frame's rotation matrix, computed once for every projection (060/082)
+  var cageIn = 0;
+  var tt = gt2 / 1000; // global time — the wander never resets at a trigger
+  var ph = gt2 / (passMs || 24000); // roam phase in pass units, unwrapped
+  var R3 = g.webR3 || g.R, p, q;
+  if (prevG) R3 = (prevG.webR3 || prevG.R) + (R3 - (prevG.webR3 || prevG.R)) * morphK;
+  // the shift: base positions glide from the old deal to the new one;
+  // points the new deal adds are born at its centre, on their way out
+  var BASE = [], nc = [0, 0, 0];
+  for (p=0;p<g.spokes.length;p++){ nc[0] += g.spokes[p].bx; nc[1] += g.spokes[p].by; nc[2] += g.spokes[p].bz; }
+  nc[0] /= g.spokes.length; nc[1] /= g.spokes.length; nc[2] /= g.spokes.length;
+  for (p=0;p<g.spokes.length;p++){ q = g.spokes[p];
+    if (prevG && p < prevG.spokes.length){ var pq = prevG.spokes[p]; BASE.push([pq.bx + (q.bx - pq.bx) * morphK, pq.by + (q.by - pq.by) * morphK, pq.bz + (q.bz - pq.bz) * morphK]); }
+    else if (prevG){ BASE.push([nc[0] + (q.bx - nc[0]) * morphK, nc[1] + (q.by - nc[1]) * morphK, nc[2] + (q.bz - nc[2]) * morphK]); }
+    else BASE.push([q.bx, q.by, q.bz]);
+  }
+  var P = [], W = [];
+  for (p=0;p<g.spokes.length;p++){ q = g.spokes[p];
+    var off = wobOff(q, tt, ph);
+    if (prevG && p < prevG.spokes.length && morphK < 1){ var offP = wobOff(prevG.spokes[p], tt, ph); off = [offP[0] + (off[0] - offP[0]) * morphK, offP[1] + (off[1] - offP[1]) * morphK, offP[2] + (off[2] - offP[2]) * morphK]; } // the wander itself crossfades across the shift — no snap at the seam
+    W.push([BASE[p][0] + off[0], BASE[p][1] + off[1], BASE[p][2] + off[2]]);
+    P.push(proj3(BASE[p][0] + off[0], BASE[p][1] + off[1], BASE[p][2] + off[2], beta, cx, cy));
+  }
+  // the live cage: hull planes of the WANDERING points, rebuilt each
+  // frame so the cloud's trap is exactly the panes as drawn
+  var facesNow = hullFaces(W, R3); // hull of the live (shifting, wandering) points
+  var lplanes = null;
+  // FOGGED GLASS (092): snapshot the room + cloud as they stand
+  // and blur the copy small, so each facet can diffuse what is
+  // behind it instead of merely tinting it
+  var cvs = ctx.canvas, fogOK = !!(cvs && cvs.width > 0);
+  // the snapshot itself is taken AFTER the flesh is drawn (104) — see below
+  function fogPane(XA, XB, XC, fill, backA){
+    ctx.beginPath();
+    ctx.moveTo(XA[0], XA[1]); ctx.lineTo(XB[0], XB[1]); ctx.lineTo(XC[0], XC[1]);
+    ctx.closePath();
+    if (fogOK){
+      ctx.save(); ctx.clip();
+      ctx.globalAlpha = backA;
+      ctx.drawImage(fogB, 0, 0, fogB.width, fogB.height, 0, 0, cvs.width / SCALE, cvs.height / SCALE); // identity map (fixed 103: W and H are shadowed inside drawVolume — the points array and the Lenia size — so the 092-102 backdrop draw silently no-opped; the size now comes from the canvas itself)
+      ctx.globalAlpha = 1;
+      ctx.fillStyle = fill; ctx.fill();
+      ctx.restore();
+    } else { ctx.fillStyle = fill; ctx.fill(); }
+  }
+  if (facesNow.length){
+    var cw = [0, 0, 0], wi;
+    for (wi=0; wi<W.length; wi++){ cw[0] += W[wi][0]; cw[1] += W[wi][1]; cw[2] += W[wi][2]; }
+    cw[0] /= W.length; cw[1] /= W.length; cw[2] /= W.length;
+    lplanes = [];
+    for (var fi2=0; fi2<facesNow.length; fi2++){
+      var A2 = W[facesNow[fi2].v[0]], B2 = W[facesNow[fi2].v[1]], C3 = W[facesNow[fi2].v[2]];
+      var ux2 = B2[0]-A2[0], uy2 = B2[1]-A2[1], uz2 = B2[2]-A2[2];
+      var vx2 = C3[0]-A2[0], vy2 = C3[1]-A2[1], vz2 = C3[2]-A2[2];
+      var nx2 = uy2*vz2-uz2*vy2, ny2 = uz2*vx2-ux2*vz2, nz2 = ux2*vy2-uy2*vx2;
+      if (nx2*(cw[0]-A2[0]) + ny2*(cw[1]-A2[1]) + nz2*(cw[2]-A2[2]) > 0){ nx2 = -nx2; ny2 = -ny2; nz2 = -nz2; }
+      var nl2 = Math.sqrt(nx2*nx2 + ny2*ny2 + nz2*nz2) || 1;
+      lplanes.push({ ax: A2[0], ay: A2[1], az: A2[2], nx: nx2/nl2, ny: ny2/nl2, nz: nz2/nl2 });
+    }
+    cageIn = 1e9; // the centroid's distance to the nearest pane, less the dissolve band: sprites nearer than this are certainly inside (060)
+    for (var cp=0; cp<lplanes.length; cp++){ var pl0 = lplanes[cp]; var dc0 = -((cw[0]-pl0.ax)*pl0.nx + (cw[1]-pl0.ay)*pl0.ny + (cw[2]-pl0.az)*pl0.nz); if (dc0 < cageIn) cageIn = dc0; }
+    cageIn -= 12;
+  }
+  var PCOL = [];
+  for (p=0;p<g.spokes.length;p++){ var cN = pcolMix(p, g.spokes[p].ci, ct || 0);
+    if (prevG && p < prevG.spokes.length && morphK < 1){ var cP = pcolMix(p, prevG.spokes[p].ci, ct || 0); PCOL.push([Math.round(cP[0] + (cN[0] - cP[0]) * morphK), Math.round(cP[1] + (cN[1] - cP[1]) * morphK), Math.round(cP[2] + (cN[2] - cP[2]) * morphK)]); }
+    else PCOL.push(cN);
+  }
+  var PRES = []; // presence (088): points the new deal adds fade in across the shift; survivors stand at 1
+  for (p=0;p<g.spokes.length;p++) PRES.push((prevG && p >= prevG.spokes.length) ? morphK : 1);
+  function dq(z2){ var d = 1.08 - 0.55 * ((z2 + R3) / (2 * R3)); return d < 0.3 ? 0.3 : (d > 1.1 ? 1.1 : d); }
+  // the flesh as a volumetric sprite cloud, sampled from the living fields
+  if (lenia && lenia.g === g){
+    var H = lenia.H, cs = 2 * H / LG, CR = H * 0.98;
+    var webRc = g.webR || H; if (prevG) webRc = (prevG.webR || H) + (webRc - (prevG.webR || H)) * morphK;
+    var inv = 1 / webRc;
+    // (per-sprite hue below: a gradient through the volume, centred on the flesh band)
+    var pulse = (smooth && smooth.g === g) ? (0.78 + 0.22 * Math.sin(gt2 * 0.0009)) : 1; // slower, softer breath — on the global clock, no dip at the seam
+    if (!cloudSint) cloudSint = new Float32Array(LG * LG);
+    var snapI = !cloudWarm; cloudWarm = true; // only the very first draw takes the field as it is — afterwards the glow crossfades across deals
+    for (var idx=0; idx<LG*LG; idx++){
+      if (!lenia.mask[idx] && cloudSint[idx] < 0.05) continue; // outside the new flesh, a sprite lives on its fading brightness
+      var lv = lenia.A[idx], sv = 0;
+      if (smooth && smooth.g === g){ var sx2 = Math.floor((idx % LG) / LG * SG), sy2 = Math.floor(Math.floor(idx / LG) / LG * SG); sv = smooth.A[sy2 * SG + sx2]; }
+      var inten = lv * 1.0 + sv * 1.0 * pulse; if (inten > 1) inten = 1; // BRIGHTER FLESH (106): both fields count at full weight — more presence behind the panes (Calvin)
+      var si = cloudSint[idx]; if (snapI) si = inten; else { var dsi = (inten - si) * 0.055; if (dsi > 0.015) dsi = 0.015; else if (dsi < -0.015) dsi = -0.015; si += dsi; } cloudSint[idx] = si; inten = si; if (inten < 0.05) continue;
+      var gx = idx % LG, gy = Math.floor(idx / LG);
+      for (var sub=0; sub<4; sub++){ // density quadrupled (057): three companions per cell, jittered within the cell, each its own depth
+        var rx = -H + (gx + 0.5) * cs + (sub ? HJ_X[sub][idx] * cs * 0.55 : 0), ry = -H + (gy + 0.5) * cs + (sub ? HJ_Y[sub][idx] * cs * 0.55 : 0);
+        var nx = rx * inv, ny = ry * inv, rn = Math.sqrt(nx*nx + ny*ny); if (rn > 1.02) continue;
+        var vz = (sub ? HJ_Z[sub][idx] : HJ_M[idx]) * 0.82 * CR * Math.sqrt(Math.max(0, 1 - rn * rn));
+      var svx = nx * CR, svy = ny * CR;
+      var slack = 1e9;
+      if (lplanes){ var dwx = svx-cw[0], dwy = svy-cw[1], dwz = vz-cw[2]; if (!(cageIn > 0 && dwx*dwx + dwy*dwy + dwz*dwz < cageIn * cageIn)){ var ins = true; for (var fp=0; fp<lplanes.length; fp++){ var pl = lplanes[fp]; var pd = (svx-pl.ax)*pl.nx + (svy-pl.ay)*pl.ny + (vz-pl.az)*pl.nz; if (pd > 1.0){ ins = false; break; } if (-pd < slack) slack = -pd; } if (!ins) continue; } }
+      var pr = proj3(svx, svy, vz, beta, cx, cy);
+      var dqS = 1.08 - 0.55 * ((pr[2] + CR) / (2 * CR)); dqS = dqS < 0.3 ? 0.3 : (dqS > 1.1 ? 1.1 : dqS);
+      var al = inten * 0.78 * dqS * (slack >= 12 ? 1 : Math.max(0, slack) / 12); if (al < 0.01) continue; // dissolve at the panes, never pop — alpha ceiling raised again (106, was 0.52)
+      var zt = vz / (0.82 * CR); zt = zt > 1 ? 1 : (zt < -1 ? -1 : zt);
+      // opalescence: thin-film colour bands through the depth — they
+      // crawl with the hue phase and ripple as the volume turns —
+      // over a patchwork jitter (the harlequin flash)
+      var film = 0.34 * Math.sin(zt * 0.9 + huePhase * 6.0 + pr[2] * 0.0005); // WIDER BANDS (084): the film's spatial frequency halved, so each sheen band spans twice the volume
+      var hue = (((0.34 + (ct || 0) * 0.364 / 6 + zt * 0.14 + rn * 0.05 + film + HJ_H[idx] * 0.03) % 1) + 1) % 1; // the flesh band, carried through the full spectrum once per loop by the colour clock (061)
+      var lf110 = (lv > 0 || sv > 0) ? Math.min(1, lv / Math.max(0.001, lv + sv * pulse)) : 0; // the lenia's share of this sprite (110)
+      var lt114 = (((0.833 + (ct || 0) * 0.364 / 6) % 1) + 1) % 1; // SHIFTING LENIA GRADIENT (114, Calvin): the bend target starts at magenta and travels the full spectrum once per loop on the colour clock — the same term that carries the flesh band, so the lenia's gradient shifts in step with the engine's colour timing
+      var dh110 = ((lt114 - hue + 1.5) % 1) - 0.5; hue = (((hue + dh110 * lf110) % 1) + 1) % 1; // the hue bends to the travelling target by the lenia's share (110/114) — pure-lenia sprites take the target colour, shimmer-led sprites keep the spectrum
+      ctx.fillStyle = 'hsla(' + Math.floor(hue * 360) + ',' + Math.round(63 - film * 26 + lf110 * 20) + '%,' + Math.round((78 + inten * 12 + film * 26) * (1 - lf110 * 0.15)) + '%,' + al.toFixed(3) + ')'; // PEARLESCENT (083) + MAGENTA DEPTH (111): by the lenia's share, saturation rises and lightness deepens so the magenta body reads as colour, not pastel
+      var sz = (2.2 + 4.8 * inten) * pr[3]; // sprite size scaled with the enlargement, so the cloud holds together as a volume
+      ctx.fillRect(pr[0] - sz/2, pr[1] - sz/2, sz, sz);
+      }
+    }
+  }
+  // FOG SNAPSHOT (104): taken HERE — after the room and the flesh
+  // are drawn, before the panes — so each facet diffuses what
+  // actually stands beneath it, cloud included. (092 took it at
+  // the top of drawVolume, where the canvas held the room alone;
+  // once the backdrop draw was fixed in 103, the facets painted
+  // that room-only blur opaquely over the flesh and the cloud
+  // vanished. Calvin, 2026-12-10: 'the lenia and shimmer are no
+  // longer visible.')
+  if (fogOK){
+    if (!fogC){ fogC = document.createElement('canvas'); fogB = document.createElement('canvas'); }
+    if (fogC.width !== cvs.width || fogC.height !== cvs.height){ fogC.width = cvs.width; fogC.height = cvs.height; }
+    var fw = Math.max(2, Math.round(cvs.width / 2)), fh = Math.max(2, Math.round(cvs.height / 2));
+    if (fogB.width !== fw || fogB.height !== fh){ fogB.width = fw; fogB.height = fh; }
+    fogC.getContext('2d').drawImage(cvs, 0, 0);
+    var fbtx = fogB.getContext('2d');
+    fbtx.clearRect(0, 0, fw, fh);
+    try { fbtx.filter = 'blur(7.5px)'; } catch(e) {} // 7.5px at the 1080 half-res snapshot = the old 5px at 720 (103)
+    fbtx.drawImage(fogC, 0, 0, fw, fh);
+    try { fbtx.filter = 'none'; } catch(e) {}
+  }
+  // the shape's sides: GLASSY panes in the COMPLEMENT of the line hue,
+  // far-to-near, under the lines. Panes facing the viewer catch the
+  // light — stronger, lighter, less saturated (the sheen); edge-on
+  // panes go faint.
+  if (facesNow.length){
+    var fl = [];
+    for (var fi=0; fi<facesNow.length; fi++){ var f0 = facesNow[fi]; fl.push({ f: f0, z: (P[f0.v[0]][2] + P[f0.v[1]][2] + P[f0.v[2]][2]) / 3 }); }
+    // fixed draw order (no per-frame depth re-sort — every swap was a pop at an overlap)
+    for (var fj=0; fj<fl.length; fj++){ var ff = fl[fj].f;
+      var PA = P[ff.v[0]], PB = P[ff.v[1]], PC = P[ff.v[2]];
+      var ux = PB[4]-PA[4], uy = PB[5]-PA[5], uz = PB[2]-PA[2];
+      var vx = PC[4]-PA[4], vy = PC[5]-PA[5], vz = PC[2]-PA[2];
+      var nx = uy*vz-uz*vy, ny = uz*vx-ux*vz, nz = ux*vy-uy*vx;
+      var nl = Math.sqrt(nx*nx + ny*ny + nz*nz);
+      var facing = nl > 0 ? Math.abs(nz) / nl : 0;
+      var hueD = Math.floor(((((huePhase + 0.5 + ff.zt * 0.10) % 1) + 1) % 1) * 360);
+      var al = 0.16 * dq(fl[fj].z) * (0.55 + 0.65 * facing); // GLASSY PANES, MORE VISIBLE (090): alpha base 0.05 -> 0.16
+      fogPane(PA, PB, PC, 'hsla(' + hueD + ',' + Math.round(100 - 30 * facing) + '%,' + Math.round(80 + 14 * facing) + '%,' + al.toFixed(3) + ')', 0.5); // BACKDROP HALVED (105): half the live, unblurred flesh shows through the facet, so the shimmer's sparkle survives the fog // FOGGED GLASS (092)
+    }
+  }
+  // dropped PANES (091): the old deal's hull faces that touch a
+  // dropped point fade out across the shift, like the dots and
+  // lines — survivor corners ride the live web, dropped corners
+  // ride their ghost positions
+  if (prevG && prevG.faces && morphK < 1 && prevG.spokes.length > g.spokes.length){
+    var GT = {}; // ghost vertex tuples, keyed by prev index
+    for (var gi3=g.spokes.length; gi3<prevG.spokes.length; gi3++){ var gp3 = prevG.spokes[gi3];
+      var goff3 = wobOff(gp3, tt, ph);
+      GT[gi3] = proj3(gp3.bx + goff3[0], gp3.by + goff3[1], gp3.bz + goff3[2], beta, cx, cy);
+    }
+    for (var gf=0; gf<prevG.faces.length; gf++){ var f9 = prevG.faces[gf];
+      if (f9.v[0] < g.spokes.length && f9.v[1] < g.spokes.length && f9.v[2] < g.spokes.length) continue; // no dropped corner — the live hull owns this face
+      var QA = f9.v[0] < g.spokes.length ? P[f9.v[0]] : GT[f9.v[0]];
+      var QB = f9.v[1] < g.spokes.length ? P[f9.v[1]] : GT[f9.v[1]];
+      var QC = f9.v[2] < g.spokes.length ? P[f9.v[2]] : GT[f9.v[2]];
+      var ux9 = QB[4]-QA[4], uy9 = QB[5]-QA[5], uz9 = QB[2]-QA[2];
+      var vx9 = QC[4]-QA[4], vy9 = QC[5]-QA[5], vz9 = QC[2]-QA[2];
+      var nx9 = uy9*vz9-uz9*vy9, ny9 = uz9*vx9-ux9*vz9, nz9 = ux9*vy9-uy9*vx9;
+      var nl9 = Math.sqrt(nx9*nx9 + ny9*ny9 + nz9*nz9);
+      var facing9 = nl9 > 0 ? Math.abs(nz9) / nl9 : 0;
+      var hueD9 = Math.floor(((((huePhase + 0.5 + f9.zt * 0.10) % 1) + 1) % 1) * 360);
+      var al9 = 0.16 * dq((QA[2] + QB[2] + QC[2]) / 3) * (0.55 + 0.65 * facing9) * (1 - morphK); // the live panes' strength (090 — keep the two literals paired), faded by the shift (091)
+      fogPane(QA, QB, QC, 'hsla(' + hueD9 + ',' + Math.round(100 - 30 * facing9) + '%,' + Math.round(80 + 14 * facing9) + '%,' + al9.toFixed(3) + ')', (1 - morphK) * 0.5); // halved with the live panes (105) // FOGGED GLASS (092): the ghost's fog fades with it
+    }
+  }
+  // cross-chords: ALL at full opacity; drawn far-to-near
+  var chords = [], a2, b2;
+  for (a2=0;a2<g.spokes.length;a2++) for (b2=a2+1;b2<g.spokes.length;b2++){
+    var A = g.spokes[a2], B = g.spokes[b2];
+    var dx = B.bx - A.bx, dy = B.by - A.by, dz = B.bz - A.bz;
+    chords.push({ a: a2, b: b2, d: Math.sqrt(dx*dx + dy*dy + dz*dz) });
+  }
+  chords.sort(function(p2, q2){ return p2.d - q2.d; });
+  var segs = [];
+  for (var ci=0; ci<chords.length; ci++){
+    var ch = chords[ci];
+    segs.push({ a: ch.a, b: ch.b, z: (P[ch.a][2] + P[ch.b][2]) / 2, al: 1.0 });
+  }
+  // spokes (065): the radiolaria's rays, restored with the linework parameters
+  var cenB = [0, 0, 0]; // the axis point (089): averaged from the BASE positions — dealt + gliding, NO wander — so the hub stands steady while the beads wander around it
+  for (var sp2=0; sp2<BASE.length; sp2++){ cenB[0] += BASE[sp2][0]; cenB[1] += BASE[sp2][1]; cenB[2] += BASE[sp2][2]; }
+  cenB[0] /= BASE.length; cenB[1] /= BASE.length; cenB[2] /= BASE.length;
+  if (prevG && morphK < 1){ // and across a shift the hub GLIDES from the old deal's centre to the new — re-averaging over the changed set in one frame was the loop-point snap
+    var cenO = [0, 0, 0];
+    for (var sp4=0; sp4<prevG.spokes.length; sp4++){ cenO[0] += prevG.spokes[sp4].bx; cenO[1] += prevG.spokes[sp4].by; cenO[2] += prevG.spokes[sp4].bz; }
+    cenO[0] /= prevG.spokes.length; cenO[1] /= prevG.spokes.length; cenO[2] /= prevG.spokes.length;
+    cenB = [cenO[0] + (cenB[0] - cenO[0]) * morphK, cenO[1] + (cenB[1] - cenO[1]) * morphK, cenO[2] + (cenB[2] - cenO[2]) * morphK];
+  }
+  var cenP = proj3(cenB[0], cenB[1], cenB[2], beta, cx, cy);
+  ctx.lineWidth = 2.3;
+  for (var sp3=0; sp3<P.length; sp3++){
+    ctx.strokeStyle = 'rgba(' + PCOL[sp3][0] + ',' + PCOL[sp3][1] + ',' + PCOL[sp3][2] + ',' + PRES[sp3].toFixed(3) + ')'; // the spoke fades with its point (088)
+    ctx.beginPath(); ctx.moveTo(cenP[0], cenP[1]); ctx.lineTo(P[sp3][0], P[sp3][1]); ctx.stroke();
+  }
+  // fixed draw order, as with the panes
+  ctx.lineWidth = 2.3; // matched to the chain's weight — all linework one boldness
+  for (var sj=0; sj<segs.length; sj++){ var sg2 = segs[sj];
+    var gr = ctx.createLinearGradient(P[sg2.a][0], P[sg2.a][1], P[sg2.b][0], P[sg2.b][1]);
+    var sal = Math.min(PRES[sg2.a], PRES[sg2.b]); // a chord fades at the weaker of its two ends (088)
+    gr.addColorStop(0, 'rgba(' + PCOL[sg2.a][0] + ',' + PCOL[sg2.a][1] + ',' + PCOL[sg2.a][2] + ',' + sal.toFixed(3) + ')');
+    gr.addColorStop(1, 'rgba(' + PCOL[sg2.b][0] + ',' + PCOL[sg2.b][1] + ',' + PCOL[sg2.b][2] + ',' + sal.toFixed(3) + ')');
+    ctx.strokeStyle = gr;
+    ctx.beginPath(); ctx.moveTo(P[sg2.a][0], P[sg2.a][1]); ctx.lineTo(P[sg2.b][0], P[sg2.b][1]); ctx.stroke();
+  }
+  // the dot-to-dot chain at full strength
+  ctx.lineWidth = 2.3;
+  for (var t=0;t<P.length;t++){ var t2 = (t + 1) % P.length;
+    var gr2 = ctx.createLinearGradient(P[t][0], P[t][1], P[t2][0], P[t2][1]);
+    var cal = Math.min(PRES[t], PRES[t2]);
+    gr2.addColorStop(0, 'rgba(' + PCOL[t][0] + ',' + PCOL[t][1] + ',' + PCOL[t][2] + ',' + cal.toFixed(3) + ')');
+    gr2.addColorStop(1, 'rgba(' + PCOL[t2][0] + ',' + PCOL[t2][1] + ',' + PCOL[t2][2] + ',' + cal.toFixed(3) + ')');
+    ctx.strokeStyle = gr2;
+    ctx.beginPath(); ctx.moveTo(P[t][0], P[t][1]); ctx.lineTo(P[t2][0], P[t2][1]); ctx.stroke();
+  }
+  // ghost LINEWORK (088): the dropped points' web fades out with
+  // them — spokes and chords at (1 - morphK), drawn under the dots
+  if (prevG && morphK < 1 && prevG.spokes.length > g.spokes.length){
+    var ga = 1 - morphK, GPR = [], gi2, gj2;
+    for (gi2=g.spokes.length; gi2<prevG.spokes.length; gi2++){ var gp2 = prevG.spokes[gi2];
+      var goff2 = wobOff(gp2, tt, ph);
+      GPR.push({ pr: proj3(gp2.bx + goff2[0], gp2.by + goff2[1], gp2.bz + goff2[2], beta, cx, cy), c: pcolMix(gi2, gp2.ci, ct || 0) });
+    }
+    ctx.lineWidth = 2.3;
+    for (gi2=0; gi2<GPR.length; gi2++){ var G0 = GPR[gi2];
+      ctx.strokeStyle = 'rgba(' + G0.c[0] + ',' + G0.c[1] + ',' + G0.c[2] + ',' + (0.9 * ga).toFixed(3) + ')';
+      ctx.beginPath(); ctx.moveTo(cenP[0], cenP[1]); ctx.lineTo(G0.pr[0], G0.pr[1]); ctx.stroke(); // the ghost's spoke, still tied to the centre as it fades
+      for (gj2=0; gj2<P.length; gj2++){ // chords to the surviving web
+        var grg = ctx.createLinearGradient(G0.pr[0], G0.pr[1], P[gj2][0], P[gj2][1]);
+        grg.addColorStop(0, 'rgba(' + G0.c[0] + ',' + G0.c[1] + ',' + G0.c[2] + ',' + (0.9 * ga).toFixed(3) + ')');
+        grg.addColorStop(1, 'rgba(' + PCOL[gj2][0] + ',' + PCOL[gj2][1] + ',' + PCOL[gj2][2] + ',' + (0.9 * ga * PRES[gj2]).toFixed(3) + ')');
+        ctx.strokeStyle = grg;
+        ctx.beginPath(); ctx.moveTo(G0.pr[0], G0.pr[1]); ctx.lineTo(P[gj2][0], P[gj2][1]); ctx.stroke();
+      }
+      for (gj2=gi2+1; gj2<GPR.length; gj2++){ var G1 = GPR[gj2]; // ghost-to-ghost chords
+        ctx.strokeStyle = 'rgba(' + G0.c[0] + ',' + G0.c[1] + ',' + G0.c[2] + ',' + (0.9 * ga).toFixed(3) + ')';
+        ctx.beginPath(); ctx.moveTo(G0.pr[0], G0.pr[1]); ctx.lineTo(G1.pr[0], G1.pr[1]); ctx.stroke();
+      }
+    }
+  }
+  // dots — larger, each with a dark grey centre
+  for (var d2=0; d2<P.length; d2++){
+    var dr = BEAD_R * P[d2][3]; // uniform beads (067): one fixed radius, only perspective varies it
+    ctx.fillStyle = 'rgba(' + PCOL[d2][0] + ',' + PCOL[d2][1] + ',' + PCOL[d2][2] + ',' + (0.95 * PRES[d2] * dq(P[d2][2])).toFixed(3) + ')'; // the bead fades with its point (088)
+    ctx.beginPath(); ctx.arc(P[d2][0], P[d2][1], dr, 0, 6.2832); ctx.fill();
+    ctx.fillStyle = 'rgba(46,46,46,' + (0.8 * PRES[d2]).toFixed(3) + ')'; // the dark grey centre, in place of the pale Ink ring (063); fades with its bead (088)
+    ctx.beginPath(); ctx.arc(P[d2][0], P[d2][1], dr * 0.42, 0, 6.2832); ctx.fill();
+  }
+  // ghosts: points the new deal drops fade where they stand — their
+  // own place, their own wander, gone by the end of the shift
+  if (prevG && morphK < 1){
+    for (var gi=g.spokes.length; gi<prevG.spokes.length; gi++){ var gp = prevG.spokes[gi];
+      var goff = wobOff(gp, tt, ph);
+      var gpr = proj3(gp.bx + goff[0], gp.by + goff[1], gp.bz + goff[2], beta, cx, cy);
+      var gc = pcolMix(gi, gp.ci, ct || 0);
+      ctx.fillStyle = 'rgba(' + gc[0] + ',' + gc[1] + ',' + gc[2] + ',' + (0.9 * (1 - morphK) * dq(gpr[2])).toFixed(3) + ')';
+      var gdr = BEAD_R * gpr[3];
+      ctx.beginPath(); ctx.arc(gpr[0], gpr[1], gdr, 0, 6.2832); ctx.fill();
+      ctx.fillStyle = 'rgba(46,46,46,' + (0.8 * (1 - morphK)).toFixed(3) + ')';
+      ctx.beginPath(); ctx.arc(gpr[0], gpr[1], gdr * 0.42, 0, 6.2832); ctx.fill();
+    }
+  }
+}
+
+/* --- the Lenia Field: flesh confined WITHIN the linework --- */
+var LG = 160, lenia = null;
+var KOFF = [];
+(function(){ var RK = 9, tmp = [], sum = 0;
+  for (var dy=-RK; dy<=RK; dy++) for (var dx=-RK; dx<=RK; dx++){
+    var r = Math.sqrt(dx*dx + dy*dy);
+    if (r > 0.5 && r <= RK){ var w = Math.exp(-Math.pow(r/RK - 0.5, 2) / (2 * 0.15 * 0.15)); tmp.push([dx, dy, w]); sum += w; } }
+  for (var i=0;i<tmp.length;i++) KOFF.push([tmp[i][0], tmp[i][1], tmp[i][2]/sum]);
+})();
+/* the cloud's per-cell hash values never change — compute them once
+   into tables instead of a Math.sin per sprite per frame (060) */
+var HJ_M = new Float64Array(LG*LG), HJ_H = new Float64Array(LG*LG), HJ_X = [], HJ_Y = [], HJ_Z = [];
+(function(){ var SJX = [0, 13, 31, 53], SJY = [0, 29, 47, 71], SVZ = [0, 7, 19, 37], s2, i2;
+  for (s2=0;s2<4;s2++){ HJ_X.push(new Float64Array(LG*LG)); HJ_Y.push(new Float64Array(LG*LG)); HJ_Z.push(new Float64Array(LG*LG)); }
+  for (i2=0;i2<LG*LG;i2++){ HJ_M[i2] = hashZ(i2); HJ_H[i2] = hashZ(i2*3+11);
+    for (s2=0;s2<4;s2++){ HJ_X[s2][i2] = hashZ(i2*7+SJX[s2]); HJ_Y[s2][i2] = hashZ(i2*7+SJY[s2]); HJ_Z[s2][i2] = hashZ(i2*5+SVZ[s2]); } }
+})();
+function pointInPoly(x, y, poly){
+  var inside = false;
+  for (var i=0, j=poly.length-1; i<poly.length; j=i++){
+    var xi = poly[i][0], yi = poly[i][1], xj = poly[j][0], yj = poly[j][1];
+    if (((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)) inside = !inside;
+  }
+  return inside;
+}
+function seedLenia(g, H, noPre){
+  var poly = [];
+  for (var i=0;i<g.spokes.length;i++){ var q = g.spokes[i]; poly.push([Math.cos(q.a) * g.R * q.l, Math.sin(q.a) * g.R * q.l]); }
+  var A = new Float32Array(LG*LG), mask = new Uint8Array(LG*LG), cs = 2*H/LG;
+  for (var y=0;y<LG;y++) for (var x=0;x<LG;x++){
+    if (pointInPoly(-H + (x+0.5)*cs, -H + (y+0.5)*cs, poly)) mask[y*LG+x] = 1;
+  }
+  function splat(gx, gy, rad, peak){
+    var r0 = Math.ceil(rad);
+    for (var dy=-r0; dy<=r0; dy++) for (var dx=-r0; dx<=r0; dx++){
+      var xx = Math.round(gx)+dx, yy = Math.round(gy)+dy;
+      if (xx<0 || yy<0 || xx>=LG || yy>=LG) continue;
+      var v = peak * Math.exp(-(dx*dx + dy*dy) / (2 * (rad/2) * (rad/2)));
+      var idx = yy*LG+xx; if (mask[idx] && v > A[idx]) A[idx] = v;
+    }
+  }
+  splat(LG/2, LG/2, rrL(9, 15), rrL(0.8, 1.0));
+  var placed = 0, tries = 0;
+  while (placed < 26 && tries < 120){ tries++;
+    var ang = rrL(0, 6.2832), rad = g.webR * Math.sqrt(rngL()) * 0.9;
+    var px = Math.cos(ang)*rad, py = Math.sin(ang)*rad;
+    if (!pointInPoly(px, py, poly)) continue;
+    splat((px + H)/cs, (py + H)/cs, rrL(8, 15), rrL(0.7, 1.0)); placed++;
+  }
+  lenia = { g: g, H: H, A: A, mask: mask, U: new Float32Array(LG*LG), sint: new Float32Array(LG*LG), warm: false };
+  if (!noPre){ for (var pr0=0; pr0<60; pr0++) stepLenia(); } // pre-roll: the seed's opening crash happens offstage (noPre: the caller slices it across frames)
+}
+function stepLenia(){
+  if (!lenia) return;
+  var A = lenia.A, U = lenia.U, mask = lenia.mask;
+  for (var y=0;y<LG;y++) for (var x=0;x<LG;x++){
+    var idx = y*LG+x; if (!mask[idx]){ U[idx] = 0; continue; }
+    var u = 0;
+    if (x>=9 && x<LG-9 && y>=9 && y<LG-9){ // interior: no tap can leave the grid — skip the bounds checks (060; same sums, same order)
+      for (var k=0;k<KOFF.length;k++) u += A[(y+KOFF[k][1])*LG + (x+KOFF[k][0])] * KOFF[k][2];
+    } else {
+      for (var k=0;k<KOFF.length;k++){
+        var xx = x + KOFF[k][0], yy = y + KOFF[k][1];
+        if (xx<0 || yy<0 || xx>=LG || yy>=LG) continue;
+        u += A[yy*LG+xx] * KOFF[k][2];
+      }
+    }
+    U[idx] = u;
+  }
+  for (var i=0;i<LG*LG;i++){ if (!mask[i]) continue;
+    var gv = 2 * Math.exp(-Math.pow(U[i] - 0.32, 2) / (2 * 0.040 * 0.040)) - 1;
+    var v = A[i] + 0.12 * gv; A[i] = v < 0 ? 0 : (v > 1 ? 1 : v);
+  }
+}
+
+/* --- the SmoothLife Wash: a shimmer under the flesh --- */
+var SG = 120, smooth = null;
+var INOFF = [], OUTOFF = [];
+(function(){ for (var dy=-9; dy<=9; dy++) for (var dx=-9; dx<=9; dx++){
+  var r = Math.sqrt(dx*dx + dy*dy);
+  if (r <= 3) INOFF.push([dx, dy]); else if (r <= 9) OUTOFF.push([dx, dy]); } })();
+function seedSmooth(g, H, noPre){
+  var poly = [];
+  for (var i=0;i<g.spokes.length;i++){ var q = g.spokes[i]; poly.push([Math.cos(q.a) * g.R * q.l, Math.sin(q.a) * g.R * q.l]); }
+  var A = new Float32Array(SG*SG), mask = new Uint8Array(SG*SG), cs = 2*H/SG;
+  for (var y=0;y<SG;y++) for (var x=0;x<SG;x++){
+    if (pointInPoly(-H + (x+0.5)*cs, -H + (y+0.5)*cs, poly)) mask[y*SG+x] = 1;
+  }
+  // patchy noise seeding (disc seeding starved under test — see header note)
+  for (var i=0;i<SG*SG;i++){ if (mask[i]) A[i] = rngW() < 0.30 ? rrW(0.6, 1.0) : 0; }
+  smooth = { g: g, H: H, A: A, mask: mask, U: new Float32Array(SG*SG) };
+  // pre-roll: the wash needs ~100 steps to coalesce from noise into
+  // the broad shimmer (measured) — run them now so the shimmer is
+  // already working when the pass starts
+  if (!noPre){ for (var pr=0; pr<120; pr++) stepSmooth(); } // (noPre: the caller slices the pre-roll across frames)
+}
+function sg1(x, a, ea){ var t = -(x - a) / ea; if (t > 30) return 0; if (t < -30) return 1; return 1 / (1 + Math.exp(t)); }
+function stepSmooth(){
+  if (!smooth) return;
+  var A = smooth.A, U = smooth.U, mask = smooth.mask;
+  for (var y=0;y<SG;y++) for (var x=0;x<SG;x++){
+    var idx = y*SG+x; if (!mask[idx]){ U[idx] = 0; continue; }
+    var mi = 0, ni = 0, k, xx, yy;
+    if (x>=9 && x<SG-9 && y>=9 && y<SG-9){ // interior (060; same sums, same order)
+      for (k=0;k<INOFF.length;k++) mi += A[(y+INOFF[k][1])*SG + (x+INOFF[k][0])];
+      mi /= INOFF.length;
+      for (k=0;k<OUTOFF.length;k++) ni += A[(y+OUTOFF[k][1])*SG + (x+OUTOFF[k][0])];
+      ni /= OUTOFF.length;
+    } else {
+      for (k=0;k<INOFF.length;k++){ xx = x + INOFF[k][0]; yy = y + INOFF[k][1]; if (xx<0 || yy<0 || xx>=SG || yy>=SG) continue; mi += A[yy*SG+xx]; }
+      mi /= INOFF.length;
+      for (k=0;k<OUTOFF.length;k++){ xx = x + OUTOFF[k][0]; yy = y + OUTOFF[k][1]; if (xx<0 || yy<0 || xx>=SG || yy>=SG) continue; ni += A[yy*SG+xx]; }
+      ni /= OUTOFF.length;
+    }
+    var s5 = sg1(mi, 0.5, 0.147);
+    var b1 = 0.257 * (1 - s5) + 0.365 * s5;
+    var b2 = 0.336 * (1 - s5) + 0.549 * s5;
+    U[idx] = sg1(ni, b1, 0.028) * (1 - sg1(ni, b2, 0.028));
+  }
+  for (var i=0;i<SG*SG;i++){ if (!mask[i]) continue;
+    var v = A[i] + (U[i] - A[i]) * 0.35; A[i] = v < 0 ? 0 : (v > 1 ? 1 : v);
+  }
+}
+
+
+if (location.hash === '#counts'){
+  // 2x2 sheet: four deals at four dot-count ranges (066)
+  ctx.fillStyle = '#0d0708'; ctx.fillRect(0,0,W,H);
+  var ccells = [[180,180],[540,180],[180,540],[540,540]];
+  var ranges = [[5, 9, '5-8 dots'], [9, 20, '9-19 dots (current)'], [15, 22, '15-21 dots'], [22, 31, '22-30 dots']];
+  for (var k=0;k<4;k++){ huePhase = 0.38 + k*0.13; CNT_LO = ranges[k][0]; CNT_HI = ranges[k][1];
+    var gg = dealRadiolaria(118, 171); seedLenia(gg, 180); for (var st=0; st<220; st++) stepLenia(); seedSmooth(gg, 180); for (var st2=0; st2<140; st2++) stepSmooth(); cloudWarm = false;
+    drawVolume(gg, null, 1, ccells[k][0], ccells[k][1], 9000, 24000, 0.5 + k*0.9, k * 2.9, 9000);
+    ctx.fillStyle = '#e8e2d4'; ctx.font = '15px "DejaVu Sans Mono", monospace'; ctx.fillText(ranges[k][2], ccells[k][0] - 168, ccells[k][1] + 166);
+  }
+} else if (location.hash === '#grid'){
+  // 2x2 sheet: four consecutive deals from the stream
+  ctx.fillStyle = '#0d0708'; ctx.fillRect(0,0,W,H);
+  var cells = [[180,180],[540,180],[180,540],[540,540]];
+  for (var k=0;k<4;k++){ huePhase = 0.38 + k*0.13; var gg = dealRadiolaria(118, 171); seedLenia(gg, 180); for (var st=0; st<220; st++) stepLenia(); seedSmooth(gg, 180); for (var st2=0; st2<140; st2++) stepSmooth(); cloudWarm = false; ctx.drawImage(buildTessellation(gg, 360, 0.5 + k*0.9), cells[k][0] - 180, cells[k][1] - 180); drawVolume(gg, null, 1, cells[k][0], cells[k][1], 9000, 24000, 0.5 + k*0.9, k * 2.9, 9000); }
+} else {
+  var PASS_MS = 27000, /* loop length 27s (102; was 33000) */ passStart = -1, current = null, prevDeal = null, frameN = 0, colorTime = 0, lastNow = -1, firstNow = -1, nextDeal = null, nextLenia = null, nextSmooth = null, nextSteps = 0; // loop clock + deal pipeline
+  var lastDrawAt = -1; // 60 fps cap clock (103)
+  function frame(now){
+    if (lastDrawAt >= 0 && now - lastDrawAt < 15){ requestAnimationFrame(frame); return; } // 60 fps cap (103): high-refresh displays draw at the tuned cadence
+    lastDrawAt = now;
+    if (firstNow < 0) firstNow = now;
+    if (passStart < 0 || now - passStart >= PASS_MS){
+      prevDeal = current;
+      if (nextDeal){ current = nextDeal; lenia = nextLenia; smooth = nextSmooth; nextDeal = null; nextLenia = null; nextSmooth = null; } // prepared during the last pass — the swap is instant
+      else { current = dealRadiolaria(rr(195, 250), 335); seedLenia(current, 360); seedSmooth(current, 360); }
+      passStart = performance.now(); // fresh clock AFTER any seeding work — the shift starts at zero
+    }
+    huePhase += 0.00045;
+    var el = now - passStart;
+    var mku = Math.max(0, Math.min(1, el / 3500)), mk = mku * mku * (3 - 2 * mku); // the shift: 3.5s of gliding, then settled
+    if (lastNow < 0) lastNow = now;
+    if (mk >= 1) colorTime += Math.min(0.1, (now - lastNow) / 1000); // the colour clock runs while settled
+    lastNow = now;
+    ctx.fillStyle = '#0d0708'; ctx.fillRect(0,0,W,H);
+    frameN++;
+    if (lenia && (frameN % 2 === 0)){ stepLenia(); stepLenia(); } // growth at half pace — calmer churn in the dense cloud
+    if (smooth) stepSmooth(); // the shimmer lives
+    if (!dragOn && !pinchOn && (spinVel || tiltVel)){ applyDrag(spinVel, tiltVel); spinVel *= 0.94; tiltVel *= 0.94; if (Math.abs(spinVel) < 1e-4) spinVel = 0; if (Math.abs(tiltVel) < 1e-4) tiltVel = 0; } // fling inertia on the trackball (081/082)
+    var beta = ((now - firstNow) / PASS_MS) * 1.5708; // continuous rotation, a QUARTER turn per loop (093; was a half) — never resets at a trigger; the viewer's trackball rides on top (082)
+    if (tessDeal !== current){ tessCanvas = buildTessellation(current, 1080, beta); tessDeal = current; } // sheets built natively at 1080 (103), drawn into the 720 logical frame; the room re-deals with the organism (076)
+    if (tessCanvas){ // the background breathes with the pass (079): quick fade in, quick fade out
+      var tA = 1;
+      if (el < 1200){ var tu = el / 1200; tA = tu * tu * (3 - 2 * tu); }
+      else if (el > PASS_MS - 1200){ var tv = (PASS_MS - el) / 1200; tA = tv * tv * (3 - 2 * tv); }
+      ctx.globalAlpha = tA; ctx.drawImage(tessCanvas, 0, 0, W, H); ctx.globalAlpha = 1;
+      // MID-LOOP FLARE (094): the background dots only — a second,
+      // additive pass over a smooth six-second window centred on
+      // the halfway point; slow rise, brief peak, slow fall
+      var fT = el - (PASS_MS / 2 - 6000); // ms into the bloom window (098): 3s rise, 6s hold, 3s fall
+      if (fT > 0 && fT < 12000){
+        var fS;
+        if (fT < 3000){ var fu2 = fT / 3000; fS = fu2 * fu2 * (3 - 2 * fu2); }
+        else if (fT > 9000){ var fv2 = (12000 - fT) / 3000; fS = fv2 * fv2 * (3 - 2 * fv2); }
+        else fS = 1; // the 6-second hold at full bloom (098)
+        if (tessBloomCanvas){ // BACKGROUND CONSTELLATIONS BLOOM (096): the clusters' linework fades in and out with the flare
+          ctx.globalAlpha = tA * fS * 0.85;
+          ctx.drawImage(tessBloomCanvas, 0, 0, W, H);
+          ctx.globalAlpha = 1;
+        }
+        ctx.globalCompositeOperation = 'lighter';
+        ctx.globalAlpha = tA * fS * 0.75;
+        ctx.drawImage(tessCanvas, 0, 0, W, H);
+        ctx.globalCompositeOperation = 'source-over';
+        ctx.globalAlpha = 1;
+      }
+    }
+    drawVolume(current, prevDeal, mk, W/2, H/2, el, PASS_MS, beta, colorTime, now - firstNow);
+    // prepare the next deal in the background, a slice per frame, so
+    // the loop point itself costs nothing
+    if (!nextDeal && el > 4200 && el < PASS_MS - 500){
+      nextDeal = dealRadiolaria(rr(195, 250), 335);
+      var keepL = lenia; seedLenia(nextDeal, 360, true); nextLenia = lenia; lenia = keepL;
+      var keepS = smooth; seedSmooth(nextDeal, 360, true); nextSmooth = smooth; smooth = keepS;
+      nextSteps = 0;
+    } else if (nextDeal && nextSteps < 120){
+      if (nextSteps < 60){ var keepL2 = lenia; lenia = nextLenia; for (var pq2=0; pq2<3; pq2++) stepLenia(); lenia = keepL2; }
+      var keepS2 = smooth; smooth = nextSmooth; for (var pq3=0; pq3<3; pq3++) stepSmooth(); smooth = keepS2;
+      nextSteps += 3;
+    } // smaller slices (060): the same preparation, spread over more frames — done by ~el 5000, far ahead of the trigger
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+}
+</script>
+</body>
+</html>
